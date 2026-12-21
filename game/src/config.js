@@ -52,13 +52,6 @@ export const PALETTE = {
   trayLine: '#2b2f33',
 };
 
-export const FONTS = {
-  title: 'bold 18px Georgia, "Times New Roman", serif',
-  label: '13px Georgia, "Times New Roman", serif',
-  small: '11px Georgia, "Times New Roman", serif',
-  mono: 'bold 22px "Courier New", monospace',
-};
-
 export const RULES = {
   /** Seconds without progress before the hint lamp lights. */
   stallSeconds: 70,

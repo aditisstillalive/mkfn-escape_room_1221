@@ -48,12 +48,6 @@ export function vgrad(ctx, y0, y1, top, bottom) {
   return g;
 }
 
-export function hgrad(ctx, x0, x1, left, right) {
-  const g = ctx.createLinearGradient(x0, 0, x1, 0);
-  g.addColorStop(0, left);
-  g.addColorStop(1, right);
-  return g;
-}
 
 /** A wooden box: base gradient, grain lines and a dark rim. */
 export function woodBox(ctx, x, y, w, h, base, dark, seed = 1) {
@@ -205,17 +199,4 @@ export function grain() {
   }
   g.putImageData(img, 0, 0);
   return grainTile;
-}
-
-/** A pulsing ring that marks something worth a second look. */
-export function pulseRing(ctx, x, y, r, t, color) {
-  const p = 0.5 + 0.5 * Math.sin(t * 4);
-  ctx.save();
-  ctx.strokeStyle = color;
-  ctx.globalAlpha = 0.45 + 0.4 * p;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.arc(x, y, r + p * 4, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
 }
