@@ -73,6 +73,16 @@ export function drawDialFace(ctx, cx, cy, r, { position = 12, marks = [], glow =
     const a = clockAngle(p);
     const ox = cx + Math.cos(a) * (r + 6);
     const oy = cy + Math.sin(a) * (r + 6);
+    if (glow) {
+      // the lit numeral burns: a red halo over it
+      const nx = cx + Math.cos(a) * r * 0.62;
+      const ny = cy + Math.sin(a) * r * 0.62;
+      const halo = ctx.createRadialGradient(nx, ny, 0, nx, ny, r * 0.34);
+      halo.addColorStop(0, `rgba(255,90,70,${0.55 + 0.35 * glow})`);
+      halo.addColorStop(1, 'rgba(255,90,70,0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(nx - r, ny - r, r * 2, r * 2);
+    }
     ctx.save();
     ctx.translate(ox, oy);
     ctx.rotate(a + Math.PI / 2);

@@ -37,7 +37,10 @@ export function drawGlassHalf(ctx, game, t, drawRoom) {
 function washGlass(ctx, t) {
   ctx.save();
   ctx.globalCompositeOperation = 'multiply';
-  ctx.fillStyle = 'rgb(150,165,225)';
+  ctx.fillStyle = 'rgb(128,146,222)';
+  ctx.fillRect(GLASS_X, SCENE.y, GLASS_W, SCENE.h);
+  ctx.globalCompositeOperation = 'saturation';
+  ctx.fillStyle = 'rgba(128,128,128,0.35)';
   ctx.fillRect(GLASS_X, SCENE.y, GLASS_W, SCENE.h);
   ctx.globalCompositeOperation = 'source-over';
   // slow diagonal sheen
