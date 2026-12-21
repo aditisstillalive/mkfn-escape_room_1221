@@ -2,6 +2,7 @@
 // same numbered badge on the real object and on its reflection, and the newest is joined across the
 // frame by a dashed link with a tag saying how the two halves disagree ("here 4:50 / glass 10:20").
 
+import { dot } from './art/paint.js';
 import { MIRROR_X, PALETTE } from './config.js';
 import { SIDE_GLASS, SIDE_REAL } from './game.js';
 
@@ -48,14 +49,8 @@ function outline(ctx, [x, y, w, h], color, alpha, width) {
 
 function badge(ctx, x, y, number, color) {
   ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,0.75)';
-  ctx.beginPath();
-  ctx.arc(x + 1, y + 1, 11, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(x, y, 10, 0, Math.PI * 2);
-  ctx.fill();
+  dot(ctx, x + 1, y + 1, 11, 'rgba(0,0,0,0.75)');
+  dot(ctx, x, y, 10, color);
   ctx.fillStyle = PALETTE.ink;
   ctx.font = 'bold 13px Georgia, serif';
   ctx.textAlign = 'center';
@@ -80,10 +75,7 @@ function link(ctx, game, obj, color, t) {
   ctx.stroke();
   ctx.setLineDash([]);
   for (const p of [a, b]) {
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 3.5, 0, Math.PI * 2);
-    ctx.fill();
+    dot(ctx, p.x, p.y, 3.5, color);
   }
   const tag = obj.glass.tag;
   if (tag) tagPill(ctx, MIRROR_X, Math.max(64, midY - 18), tag, color);

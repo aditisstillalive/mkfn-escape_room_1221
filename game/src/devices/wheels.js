@@ -3,7 +3,7 @@
 
 import { PALETTE } from '../config.js';
 import { wheelSymbol } from '../locks.js';
-import { roundRect, vgrad } from '../art/paint.js';
+import { roundRect } from '../art/paint.js';
 import { addHit } from '../ui-hits.js';
 import { deviceButton } from './dial.js';
 
@@ -12,11 +12,10 @@ export function drawWheels(ctx, game, def, state, box) {
   const ww = 50;
   const gap = 10;
   const x0 = box.x + 16;
-  const y0 = box.y + 20;
+  const y0 = box.y + 16;
   for (let i = 0; i < n; i += 1) {
     const wx = x0 + i * (ww + gap);
     const pos = state.open ? def.alphabet.indexOf(def.code[i]) : state.wheels[i];
-    ctx.fillStyle = vgrad(ctx, y0, y0 + 104, '#1a140c', '#1a140c');
     ctx.fillStyle = (() => {
       const g = ctx.createLinearGradient(0, y0, 0, y0 + 104);
       g.addColorStop(0, '#2a2014');

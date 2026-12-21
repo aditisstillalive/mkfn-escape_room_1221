@@ -13,6 +13,23 @@ export function seeded(seed) {
   };
 }
 
+/** A filled circle; `color` is optional (the current fill otherwise). */
+export function dot(ctx, x, y, r, color) {
+  if (color) ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, r, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/** A filled polygon through [x, y] points; `color` is optional. */
+export function fillPoly(ctx, points, color) {
+  if (color) ctx.fillStyle = color;
+  ctx.beginPath();
+  points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.closePath();
+  ctx.fill();
+}
+
 export function roundRect(ctx, x, y, w, h, r) {
   ctx.beginPath();
   ctx.moveTo(x + r, y);
@@ -67,20 +84,14 @@ export function brassDisc(ctx, x, y, r, light = '#e8c56a', dark = '#6a4a14') {
   const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
   g.addColorStop(0, light);
   g.addColorStop(1, dark);
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
+  dot(ctx, x, y, r, g);
   ctx.strokeStyle = 'rgba(0,0,0,0.6)';
   ctx.lineWidth = 1.2;
   ctx.stroke();
 }
 
 export function keyhole(ctx, x, y, s = 1) {
-  ctx.fillStyle = '#050505';
-  ctx.beginPath();
-  ctx.arc(x, y - 2 * s, 2.6 * s, 0, Math.PI * 2);
-  ctx.fill();
+  dot(ctx, x, y - 2 * s, 2.6 * s, '#050505');
   ctx.beginPath();
   ctx.moveTo(x - 1.6 * s, y - 1 * s);
   ctx.lineTo(x + 1.6 * s, y - 1 * s);

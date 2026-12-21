@@ -3,7 +3,7 @@
 // everything: numerals backwards, marks on the other side.
 
 import { PALETTE } from '../config.js';
-import { brassDisc } from './paint.js';
+import { dot, fillPoly, brassDisc } from './paint.js';
 
 /** Angle of clock position p (1..12, or fractional) in canvas radians. */
 export function clockAngle(p) {
@@ -11,10 +11,7 @@ export function clockAngle(p) {
 }
 
 export function drawClockFace(ctx, cx, cy, r, time) {
-  ctx.fillStyle = '#e4d8bc';
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fill();
+  dot(ctx, cx, cy, r, '#e4d8bc');
   ctx.strokeStyle = 'rgba(80,60,30,0.35)';
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -52,10 +49,7 @@ function hand(ctx, cx, cy, a, len, width, color) {
  */
 export function drawDialFace(ctx, cx, cy, r, { position = 12, marks = [], glow = 0, numerals = true }) {
   brassDisc(ctx, cx, cy, r + 4, '#d8b660', '#4a3210');
-  ctx.fillStyle = '#1e1a14';
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fill();
+  dot(ctx, cx, cy, r, '#1e1a14');
   ctx.strokeStyle = PALETTE.brass;
   ctx.lineWidth = 1;
   for (let n = 1; n <= 12; n += 1) {
@@ -82,17 +76,9 @@ export function drawDialFace(ctx, cx, cy, r, { position = 12, marks = [], glow =
     ctx.save();
     ctx.translate(ox, oy);
     ctx.rotate(a + Math.PI / 2);
-    ctx.fillStyle = glow ? `rgba(255,75,75,${0.6 + 0.4 * glow})` : PALETTE.clue;
-    ctx.beginPath();
-    ctx.moveTo(0, 4);
-    ctx.lineTo(-5, -6);
-    ctx.lineTo(5, -6);
-    ctx.closePath();
-    ctx.fill();
+    fillPoly(ctx, [[0, 4], [-5, -6], [5, -6]], glow ? `rgba(255,75,75,${0.6 + 0.4 * glow})` : PALETTE.clue);
     for (let d = 0; d <= i; d += 1) {
-      ctx.beginPath();
-      ctx.arc((d - i / 2) * 5, -11, 1.8, 0, Math.PI * 2);
-      ctx.fill();
+      dot(ctx, (d - i / 2) * 5, -11, 1.8);
     }
     ctx.restore();
   });
@@ -130,18 +116,7 @@ export function drawFlame(ctx, x, y, scale, t) {
 export function drawGlint(ctx, x, y, t) {
   const s = 5 + 3 * Math.abs(Math.sin(t * 3));
   ctx.save();
-  ctx.fillStyle = 'rgba(255,245,200,0.95)';
-  ctx.beginPath();
-  ctx.moveTo(x, y - s);
-  ctx.lineTo(x + 1.5, y - 1.5);
-  ctx.lineTo(x + s, y);
-  ctx.lineTo(x + 1.5, y + 1.5);
-  ctx.lineTo(x, y + s);
-  ctx.lineTo(x - 1.5, y + 1.5);
-  ctx.lineTo(x - s, y);
-  ctx.lineTo(x - 1.5, y - 1.5);
-  ctx.closePath();
-  ctx.fill();
+  fillPoly(ctx, [[x, y - s], [x + 1.5, y - 1.5], [x + s, y], [x + 1.5, y + 1.5], [x, y + s], [x - 1.5, y + 1.5], [x - s, y], [x - 1.5, y - 1.5]], 'rgba(255,245,200,0.95)');
   ctx.restore();
 }
 

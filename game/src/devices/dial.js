@@ -10,9 +10,9 @@ import { addHit } from '../ui-hits.js';
 export function drawDial(ctx, game, def, state, box, t) {
   const ready = !def.requires || def.requires(game);
   const cx = box.x + 82;
-  const cy = box.y + 76;
+  const cy = box.y + 68;
   ctx.globalAlpha = ready ? 1 : 0.35;
-  drawDialFace(ctx, cx, cy, 60, { position: state.open ? def.code[def.code.length - 1] : state.position });
+  drawDialFace(ctx, cx, cy, 54, { position: state.open ? def.code[def.code.length - 1] : state.position });
   ctx.globalAlpha = 1;
   if (!ready) {
     ctx.font = 'italic 13px Georgia, serif';
@@ -48,13 +48,13 @@ export function drawDial(ctx, game, def, state, box, t) {
   ctx.textAlign = 'left';
 
   // buttons: turn left, turn right, set
-  const by = box.y + 82;
+  const by = box.y + 76;
   button(ctx, sx, by, 64, 32, '⟲ LEFT', () => game.dialTurn(-1));
   button(ctx, sx + 70, by, 64, 32, 'RIGHT ⟳', () => game.dialTurn(1));
   button(ctx, sx + 140, by, 70, 32, 'SET', () => game.dialSet(), PALETTE.ok);
   ctx.font = 'italic 11px Georgia, serif';
   ctx.fillStyle = PALETTE.dim;
-  ctx.fillText(`at ${state.position} · arrows turn, Enter sets · wrong = crack`, sx, by + 46);
+  ctx.fillText(`at ${state.position} · arrows turn, Enter sets · wrong = crack`, sx, by + 44);
 }
 
 function button(ctx, x, y, w, h, label, action, color = PALETTE.bone) {

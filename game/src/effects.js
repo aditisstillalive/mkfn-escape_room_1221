@@ -2,6 +2,7 @@
 // slot, a combine sparks, an opened lock rings gold, a noted glass clue ripples, a wrong code shakes
 // the room and flashes the glass. Fed by the game's events, drawn over everything each frame.
 
+import { dot } from './art/paint.js';
 import { MIRROR_X, PALETTE } from './config.js';
 import { ITEMS } from './items.js';
 import { SIDE_GLASS } from './game.js';
@@ -30,10 +31,10 @@ export function absorbEvents(game, events) {
     const now = e.at ?? game.state.clock;
     if (e.type === 'pickup') {
       const to = slotRect(e.slot);
-      live.push({ kind: 'fly', item: e.item, x0: e.x ?? 640, y0: e.y ?? 300, x1: to.x + to.w / 2, y1: to.y + 26, t0: now, life: 0.7 });
+      live.push({ kind: 'fly', item: e.item, x0: e.x ?? 640, y0: e.y ?? 300, x1: to.x + to.w / 2, y1: to.y + 22, t0: now, life: 0.7 });
     } else if (e.type === 'combine') {
       const to = slotRect(Math.max(0, e.slot));
-      live.push({ kind: 'spark', x: to.x + to.w / 2, y: to.y + 26, t0: now, life: 0.9 });
+      live.push({ kind: 'spark', x: to.x + to.w / 2, y: to.y + 22, t0: now, life: 0.9 });
     } else if (e.type === 'unlock') {
       const obj = game.room.objects.find((o) => o.lock === e.lock);
       const c = obj ? game.objectCenter(obj, 'real') : { x: 320, y: 300 };
@@ -79,10 +80,7 @@ export function drawEffects(ctx, now) {
       for (let i = 0; i < 12; i += 1) {
         const a = (i / 12) * Math.PI * 2;
         const r = 8 + p * 40;
-        ctx.fillStyle = `rgba(255,220,140,${1 - p})`;
-        ctx.beginPath();
-        ctx.arc(fx.x + Math.cos(a) * r, fx.y + Math.sin(a) * r, 2.5, 0, Math.PI * 2);
-        ctx.fill();
+        dot(ctx, fx.x + Math.cos(a) * r, fx.y + Math.sin(a) * r, 2.5, `rgba(255,220,140,${1 - p})`);
       }
       ctx.restore();
     } else if (fx.kind === 'ring') {

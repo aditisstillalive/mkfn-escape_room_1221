@@ -12,7 +12,7 @@
 // then writes /output/dossier.json with the kit's buildDossier. Outside the grader set
 // MAKEFUN_OUTPUT_DIR:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier, DossierError, type DossierCaps } from './vendor/makefun-game.ts';
@@ -37,17 +37,47 @@ function stageEntry(): void {
   if (existsSync(join(here, 'screenshots'))) cpSync(join(here, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 }
 
-/** Write the dossier, or explain on stderr why buildDossier refused. */
+/** Width and height of a PNG (its IHDR) or a baseline/progressive JPEG (its SOF marker), else null. */
+function imageSize(bytes: Buffer): { w: number; h: number } | null {
+  if (bytes.length > 24 && bytes.readUInt32BE(0) === 0x89504e47) return { w: bytes.readUInt32BE(16), h: bytes.readUInt32BE(20) };
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8) return null;
+  for (let i = 2; i + 9 < bytes.length; ) {
+    if (bytes[i] !== 0xff) return null;
+    const marker = bytes[i + 1]!;
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return { w: bytes.readUInt16BE(i + 7), h: bytes.readUInt16BE(i + 5) };
+    i += 2 + bytes.readUInt16BE(i + 2);
+  }
+  return null;
+}
+
+/** The gate's screenshot rules (3 to 4 images, names, PNG/JPEG, 256 KiB, long side <= 1280, short >= 480). */
+function screenshotProblems(dir: string): string[] {
+  const names = existsSync(dir) ? readdirSync(dir).filter((n) => !n.startsWith('.')).sort() : [];
+  const problems: string[] = [];
+  if (names.length < 3 || names.length > 4) problems.push(`screenshots/ holds ${names.length} images (3 to 4 wanted)`);
+  for (const name of names) {
+    const bytes = readFileSync(join(dir, name));
+    const size = imageSize(bytes);
+    if (!/^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$/.test(name)) problems.push(`screenshots/${name}: name must be letters, digits and . _ -`);
+    if (bytes.length > caps.screenshots!.max_bytes!) problems.push(`screenshots/${name}: ${bytes.length} bytes (max ${caps.screenshots!.max_bytes})`);
+    if (!size) problems.push(`screenshots/${name}: not a PNG or JPEG`);
+    else if (Math.max(size.w, size.h) > 1280 || Math.min(size.w, size.h) < 480) problems.push(`screenshots/${name}: ${size.w}x${size.h} (long side <= 1280, short side >= 480)`);
+  }
+  return problems;
+}
+
+/** Write the dossier and print what was handed in, or explain on stderr why buildDossier refused. */
 function writeDossier(): void {
+  const problems = screenshotProblems(join(out, 'screenshots'));
+  for (const p of problems) console.error(`main.ts: warning: ${p}`);
   try {
-    writeFileSync(join(out, 'dossier.json'), buildDossier(out, caps));
+    const dossier = buildDossier(out, caps);
+    writeFileSync(join(out, 'dossier.json'), dossier);
+    const shots = readdirSync(join(out, 'screenshots')).filter((n) => !n.startsWith('.')).length;
+    console.log(`main.ts: The Unfaithful Glass handed in: game/, ${shots} screenshots, dossier.json ${Buffer.byteLength(dossier)} bytes`);
   } catch (err) {
     if (!(err instanceof DossierError)) throw err;
     console.error(`main.ts: no dossier.json written: ${err.message}`);
-    for (const name of readdirSync(join(out, 'screenshots'))) {
-      const bytes = statSync(join(out, 'screenshots', name)).size;
-      if (bytes > caps.screenshots!.max_bytes!) console.error(`  screenshots/${name} is ${bytes} bytes (max ${caps.screenshots!.max_bytes})`);
-    }
     process.exitCode = 1;
   }
 }

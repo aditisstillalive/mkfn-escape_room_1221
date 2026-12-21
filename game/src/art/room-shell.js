@@ -3,7 +3,7 @@
 // axis, so the real floor and its reflection meet as one floor.
 
 import { LAYOUT, MIRROR_X } from '../config.js';
-import { seeded, vgrad } from './paint.js';
+import { dot, seeded, vgrad } from './paint.js';
 
 const WALL_TOP = LAYOUT.scene.y;
 const FLOOR_Y = LAYOUT.floorY;
@@ -83,9 +83,7 @@ function drawOgeePattern(ctx, color, w) {
       ctx.beginPath();
       ctx.ellipse(x + cw * 0.5, y + ch * 0.5, 4.5, 2.2, 0, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(x + cw * 0.5, y + ch * 0.5, 1.1, 0, Math.PI * 2);
-      ctx.fill();
+      dot(ctx, x + cw * 0.5, y + ch * 0.5, 1.1);
     }
   }
   ctx.restore();

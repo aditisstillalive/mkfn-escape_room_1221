@@ -7,6 +7,8 @@ import { ITEMS } from './items.js';
 import { SIDE_GLASS } from './game.js';
 import { drawGlassHalf, drawMirrorFrame, drawRealHalf } from './mirror.js';
 import { drawClueLinks } from './clue-links.js';
+import { drawClueChain } from './clue-chain.js';
+import { drawLockTags } from './lock-tags.js';
 import { drawHud } from './hud.js';
 import { drawInventory } from './inventory-tray.js';
 import { drawJournal } from './journal.js';
@@ -34,6 +36,7 @@ export function drawFrame(ctx, game, t, pointer) {
   drawMirrorFrame(ctx, t);
   drawHover(ctx, game, pointer);
   drawClueLinks(ctx, game, t);
+  drawLockTags(ctx, game);
   ctx.restore();
   drawGrainAndVignette(ctx);
   drawSideLabels(ctx);
@@ -41,6 +44,7 @@ export function drawFrame(ctx, game, t, pointer) {
   ctx.fillStyle = PALETTE.tray;
   ctx.fillRect(LAYOUT.tray.x, LAYOUT.tray.y, LAYOUT.tray.w, LAYOUT.tray.h);
   drawHud(ctx, game);
+  drawClueChain(ctx, game, t);
   drawInventory(ctx, game, t);
   drawJournal(ctx, game, t);
   drawDevicePanel(ctx, game, t);

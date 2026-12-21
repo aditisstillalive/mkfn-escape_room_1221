@@ -1,6 +1,5 @@
-// Layout, palette and rule constants for The Unfaithful Glass. Everything is laid out on a fixed
-// 1280x800 logical canvas that the page scales to fit; the room is drawn once for the real half and
-// once, flipped about MIRROR_X, for the glass half.
+// Layout, palette and rules on a fixed 1280x800 canvas; the room is drawn left of MIRROR_X and,
+// flipped about it, again on the right as the glass.
 
 export const VIEW = { width: 1280, height: 800 };
 
@@ -14,9 +13,10 @@ export const LAYOUT = {
   scene: { x: 0, y: 40, w: 1280, h: 560 },
   floorY: 500,
   tray: { x: 0, y: 600, w: 1280, h: 200 },
-  inventory: { x: 10, y: 610, w: 404, h: 182 },
-  journal: { x: 424, y: 610, w: 432, h: 182 },
-  device: { x: 866, y: 610, w: 404, h: 182 },
+  chain: { x: 10, y: 603, w: 1260, h: 21 },
+  inventory: { x: 10, y: 628, w: 404, h: 166 },
+  journal: { x: 424, y: 628, w: 432, h: 166 },
+  device: { x: 866, y: 628, w: 404, h: 166 },
 };
 
 /** Uneasy colours: bruised teal walls, sodium-ochre light, oxblood accents, a cold violet glass. */

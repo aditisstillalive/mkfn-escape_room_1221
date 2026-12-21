@@ -4,7 +4,7 @@
 import { LAYOUT, PALETTE } from './config.js';
 import { badgeColor } from './clue-links.js';
 import { panel } from './inventory-tray.js';
-import { roundRect, wrapLines } from './art/paint.js';
+import { dot, roundRect, wrapLines } from './art/paint.js';
 import { addHit } from './ui-hits.js';
 import { secondsUntilHint } from './hints.js';
 
@@ -30,10 +30,7 @@ export function drawJournal(ctx, game, t) {
     const row = i % 4;
     const cx = x + 12 + col * 212;
     const cy = y + 40 + row * 18;
-    ctx.fillStyle = badgeColor(i + 1);
-    ctx.beginPath();
-    ctx.arc(cx + 7, cy, 7, 0, Math.PI * 2);
-    ctx.fill();
+    dot(ctx, cx + 7, cy, 7, badgeColor(i + 1));
     ctx.fillStyle = PALETTE.ink;
     ctx.font = 'bold 10px Georgia, serif';
     ctx.textAlign = 'center';

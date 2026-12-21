@@ -4,7 +4,7 @@
 
 import { PALETTE } from '../config.js';
 import { VANITY_CLOCK_GLASS, VANITY_CLOCK_REAL, VANITY_DIAL_MARKS } from '../rooms/vanity.js';
-import { brassDisc, keyhole, lightMap, roundRect, vgrad, woodBox, writeBackwards } from './paint.js';
+import { dot, fillPoly, brassDisc, keyhole, lightMap, roundRect, vgrad, woodBox, writeBackwards } from './paint.js';
 import { THEMES, drawRoomShell } from './room-shell.js';
 import { drawClockFace, drawDialFace, drawFlame, drawGlint } from './fixtures.js';
 
@@ -66,10 +66,7 @@ function drawSconce(ctx, x, y, t) {
 function drawClock(ctx, time) {
   const cx = 248;
   const cy = 134;
-  ctx.fillStyle = PALETTE.woodDark;
-  ctx.beginPath();
-  ctx.arc(cx, cy, 52, 0, Math.PI * 2);
-  ctx.fill();
+  dot(ctx, cx, cy, 52, PALETTE.woodDark);
   brassDisc(ctx, cx, cy, 48, '#caa04c', '#4a3210');
   drawClockFace(ctx, cx, cy, 42, time);
 }
@@ -96,14 +93,7 @@ function drawDoor(ctx, game, glass, t) {
     ctx.closePath();
     ctx.fill();
     // the door leaf, swung toward the room
-    ctx.fillStyle = vgrad(ctx, y, y + h, '#5a3a22', '#2a180c');
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x + 44, y - 12);
-    ctx.lineTo(x + 44, y + h + 8);
-    ctx.lineTo(x, y + h);
-    ctx.closePath();
-    ctx.fill();
+    fillPoly(ctx, [[x, y], [x + 44, y - 12], [x + 44, y + h + 8], [x, y + h]], vgrad(ctx, y, y + h, '#5a3a22', '#2a180c'));
     ctx.strokeStyle = 'rgba(0,0,0,0.6)';
     ctx.stroke();
   } else {
@@ -214,14 +204,7 @@ function drawWardrobe(ctx, game) {
       ctx.moveTo(cx, y + 16);
       ctx.lineTo(cx, y + 26);
       ctx.stroke();
-      ctx.fillStyle = ['#6a5a6a', '#4a5a5a', '#7a6a5a'][i];
-      ctx.beginPath();
-      ctx.moveTo(cx - 10, y + 28);
-      ctx.lineTo(cx + 10, y + 28);
-      ctx.lineTo(cx + 22, y + 210);
-      ctx.lineTo(cx - 22, y + 210);
-      ctx.closePath();
-      ctx.fill();
+      fillPoly(ctx, [[cx - 10, y + 28], [cx + 10, y + 28], [cx + 22, y + 210], [cx - 22, y + 210]], ['#6a5a6a', '#4a5a5a', '#7a6a5a'][i]);
     }
     woodBox(ctx, x - 40, y, 40, h, '#5a361e', '#24140a', 31);
     woodBox(ctx, x + w, y, 22, h, '#5a361e', '#24140a', 32);
@@ -252,14 +235,7 @@ function drawWardrobe(ctx, game) {
 function drawRug(ctx, game, glass, t) {
   const lifted = glass ? !game.flag('rugKey') : game.flag('rugKey');
   ctx.save();
-  ctx.fillStyle = '#5a1418';
-  ctx.beginPath();
-  ctx.moveTo(196, 514);
-  ctx.lineTo(424, 514);
-  ctx.lineTo(446, 576);
-  ctx.lineTo(lifted ? 208 : 174, 576);
-  ctx.closePath();
-  ctx.fill();
+  fillPoly(ctx, [[196, 514], [424, 514], [446, 576], [lifted ? 208 : 174, 576]], '#5a1418');
   ctx.strokeStyle = '#c9a24a';
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -277,26 +253,12 @@ function drawRug(ctx, game, glass, t) {
   }
   if (lifted) {
     // the near-left corner, folded up: the pale underside shows
-    ctx.fillStyle = '#c8a88a';
-    ctx.beginPath();
-    ctx.moveTo(174, 576);
-    ctx.lineTo(208, 576);
-    ctx.lineTo(196, 514 + 30);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#9a7a5a';
-    ctx.beginPath();
-    ctx.moveTo(174, 576);
-    ctx.lineTo(196, 544);
-    ctx.lineTo(164, 552);
-    ctx.closePath();
-    ctx.fill();
+    fillPoly(ctx, [[174, 576], [208, 576], [196, 514 + 30]], '#c8a88a');
+    fillPoly(ctx, [[174, 576], [196, 544], [164, 552]], '#9a7a5a');
     if (glass) {
       ctx.fillStyle = PALETTE.brass;
       ctx.fillRect(186, 568, 14, 4);
-      ctx.beginPath();
-      ctx.arc(184, 570, 4, 0, Math.PI * 2);
-      ctx.fill();
+      dot(ctx, 184, 570, 4);
       drawGlint(ctx, 190, 568, t);
     }
   }

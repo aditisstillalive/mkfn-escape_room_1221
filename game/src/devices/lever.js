@@ -2,7 +2,7 @@
 // the glass. It shows no lamps for the parts: a pull that fails says how many agree, and cracks.
 
 import { PALETTE } from '../config.js';
-import { brassDisc } from '../art/paint.js';
+import { dot, brassDisc } from '../art/paint.js';
 import { deviceButton } from './dial.js';
 
 export function drawLever(ctx, game, def, state, box) {
@@ -20,10 +20,7 @@ export function drawLever(ctx, game, def, state, box) {
   ctx.moveTo(px, py);
   ctx.lineTo(px + Math.cos(a) * 100, py + Math.sin(a) * 100);
   ctx.stroke();
-  ctx.fillStyle = PALETTE.oxblood;
-  ctx.beginPath();
-  ctx.arc(px + Math.cos(a) * 100, py + Math.sin(a) * 100, 12, 0, Math.PI * 2);
-  ctx.fill();
+  dot(ctx, px + Math.cos(a) * 100, py + Math.sin(a) * 100, 12, PALETTE.oxblood);
   brassDisc(ctx, px, py, 10);
   const sx = box.x + 190;
   ctx.font = '13px Georgia, serif';

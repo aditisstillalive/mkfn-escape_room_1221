@@ -2,7 +2,7 @@
 // a letter, cranks and a card. Shared by the tray and the item that flies to it.
 
 import { PALETTE } from '../config.js';
-import { brassDisc, roundRect } from './paint.js';
+import { dot, brassDisc, roundRect } from './paint.js';
 import { drawFlame } from './fixtures.js';
 
 export function drawItemIcon(ctx, icon, x, y, t = 0) {
@@ -90,10 +90,7 @@ const ICONS = {
     ctx.lineTo(0, 2);
     ctx.lineTo(18, -12);
     ctx.stroke();
-    ctx.fillStyle = PALETTE.oxblood;
-    ctx.beginPath();
-    ctx.arc(0, 2, 4, 0, Math.PI * 2);
-    ctx.fill();
+    dot(ctx, 0, 2, 4, PALETTE.oxblood);
   },
   card: (ctx) => {
     ctx.rotate(0.1);
@@ -143,14 +140,8 @@ const ICONS = {
     ctx.fillRect(-18, -10, 36, 20);
     ctx.fillStyle = '#3a2a1a';
     ctx.fillRect(-18, 6, 36, 4);
-    ctx.fillStyle = PALETTE.bone;
-    ctx.beginPath();
-    ctx.arc(0, -2, 6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#6a2a1a';
-    ctx.beginPath();
-    ctx.arc(0, -2, 3, 0, Math.PI * 2);
-    ctx.fill();
+    dot(ctx, 0, -2, 6, PALETTE.bone);
+    dot(ctx, 0, -2, 3, '#6a2a1a');
   },
   crank: (ctx) => {
     ctx.strokeStyle = '#b0b0b8';
@@ -162,10 +153,7 @@ const ICONS = {
     ctx.lineTo(10, -6);
     ctx.lineTo(10, 4);
     ctx.stroke();
-    ctx.fillStyle = PALETTE.brass;
-    ctx.beginPath();
-    ctx.arc(10, 8, 5, 0, Math.PI * 2);
-    ctx.fill();
+    dot(ctx, 10, 8, 5, PALETTE.brass);
     ctx.fillStyle = '#505058';
     ctx.fillRect(-17, 8, 6, 6);
   },

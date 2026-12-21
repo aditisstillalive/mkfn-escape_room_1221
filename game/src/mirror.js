@@ -2,7 +2,7 @@
 // cold silver-violet, lays the cracks each wrong code has left, and stands the gilt frame on the axis.
 
 import { FRAME_HALF, LAYOUT, MIRROR_X, PALETTE } from './config.js';
-import { seeded, vgrad } from './art/paint.js';
+import { dot, seeded, vgrad } from './art/paint.js';
 
 const SCENE = LAYOUT.scene;
 const GLASS_X = MIRROR_X + FRAME_HALF;
@@ -63,9 +63,7 @@ function washGlass(ctx, t) {
   for (let i = 0; i < 26; i += 1) {
     const x = GLASS_X + rnd() * GLASS_W;
     const y = rnd() < 0.5 ? SCENE.y + rnd() * 50 : SCENE.y + SCENE.h - rnd() * 40;
-    ctx.beginPath();
-    ctx.arc(x, y, 2 + rnd() * 9, 0, Math.PI * 2);
-    ctx.fill();
+    dot(ctx, x, y, 2 + rnd() * 9);
   }
   ctx.restore();
 }
@@ -100,10 +98,7 @@ export function drawCracks(ctx, count) {
     ctx.beginPath();
     ctx.arc(ox, oy, 10 + rnd() * 8, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = 'rgba(255,255,255,0.5)';
-    ctx.beginPath();
-    ctx.arc(ox, oy, 3, 0, Math.PI * 2);
-    ctx.fill();
+    dot(ctx, ox, oy, 3, 'rgba(255,255,255,0.5)');
   }
   ctx.restore();
 }
@@ -127,15 +122,11 @@ export function drawMirrorFrame(ctx, t) {
   // beading
   ctx.fillStyle = 'rgba(60,40,10,0.7)';
   for (let y = SCENE.y + 8; y < SCENE.y + SCENE.h; y += 12) {
-    ctx.beginPath();
-    ctx.arc(MIRROR_X, y, 3, 0, Math.PI * 2);
-    ctx.fill();
+    dot(ctx, MIRROR_X, y, 3);
   }
   ctx.fillStyle = 'rgba(255,240,190,0.6)';
   for (let y = SCENE.y + 7; y < SCENE.y + SCENE.h; y += 12) {
-    ctx.beginPath();
-    ctx.arc(MIRROR_X - 1, y - 1, 1, 0, Math.PI * 2);
-    ctx.fill();
+    dot(ctx, MIRROR_X - 1, y - 1, 1);
   }
   // crest
   ctx.fillStyle = g;
@@ -149,10 +140,7 @@ export function drawMirrorFrame(ctx, t) {
   ctx.beginPath();
   ctx.ellipse(MIRROR_X, SCENE.y + 16, 9, 5, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = `rgba(184,52,58,${eye})`;
-  ctx.beginPath();
-  ctx.arc(MIRROR_X, SCENE.y + 16, 3, 0, Math.PI * 2);
-  ctx.fill();
+  dot(ctx, MIRROR_X, SCENE.y + 16, 3, `rgba(184,52,58,${eye})`);
   ctx.restore();
   ctx.strokeStyle = PALETTE.ink;
   ctx.lineWidth = 1;

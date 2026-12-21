@@ -9,7 +9,7 @@ import { addHit } from './ui-hits.js';
 
 const COLS = 4;
 const SLOT_W = 92;
-const SLOT_H = 70;
+const SLOT_H = 58;
 const GAP = 6;
 
 /** Where slot `index` is drawn: the effects fly picked-up items to it. */
@@ -17,7 +17,7 @@ export function slotRect(index) {
   const { x, y } = LAYOUT.inventory;
   const col = index % COLS;
   const row = Math.floor(index / COLS);
-  return { x: x + 10 + col * (SLOT_W + GAP), y: y + 32 + row * (SLOT_H + GAP), w: SLOT_W, h: SLOT_H };
+  return { x: x + 10 + col * (SLOT_W + GAP), y: y + 30 + row * (SLOT_H + GAP), w: SLOT_W, h: SLOT_H };
 }
 
 export function drawInventory(ctx, game, t) {
@@ -46,11 +46,11 @@ export function drawInventory(ctx, game, t) {
     ctx.stroke();
     if (!item) continue;
     const bob = selected ? Math.sin(t * 6) * 2 : 0;
-    drawItemIcon(ctx, ITEMS[item].icon, r.x + r.w / 2, r.y + 26 + bob, t);
+    drawItemIcon(ctx, ITEMS[item].icon, r.x + r.w / 2, r.y + 22 + bob, t);
     ctx.font = '11px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = selected ? PALETTE.lamp : PALETTE.bone;
-    ctx.fillText(shortName(ITEMS[item].name), r.x + r.w / 2, r.y + r.h - 9);
+    ctx.fillText(shortName(ITEMS[item].name), r.x + r.w / 2, r.y + r.h - 8);
     ctx.font = 'bold 10px Georgia, serif';
     ctx.fillStyle = PALETTE.dim;
     ctx.textAlign = 'left';

@@ -1,6 +1,5 @@
-// The four kinds of lock and their state, with no drawing in them: a key lock (an item opens it), a
-// keypad (digits, then enter), a dial (turn to a number, set, three times) and letter or digit
-// wheels. A fifth, the accord lever, opens when room states match a rule the room supplies.
+// Lock kinds and their state, no drawing: key, keypad, dial (three set numbers), letter or digit
+// wheels, and the accord lever that opens when the room matches a rule.
 
 export const KIND_KEY = 'key';
 export const KIND_KEYPAD = 'keypad';

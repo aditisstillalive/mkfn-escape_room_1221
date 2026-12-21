@@ -5,7 +5,7 @@
 
 import { PALETTE } from '../config.js';
 import { STUDY_BOOKS, STUDY_GLOBE_GLASS, STUDY_STRAYS } from '../rooms/study.js';
-import { brassDisc, lightMap, roundRect, seeded, vgrad, woodBox, writeBackwards } from './paint.js';
+import { dot, fillPoly, brassDisc, lightMap, roundRect, seeded, vgrad, woodBox, writeBackwards } from './paint.js';
 import { THEMES, drawRoomShell } from './room-shell.js';
 import { drawCandle } from './fixtures.js';
 
@@ -15,16 +15,18 @@ export function drawStudy(ctx, game, view, t) {
   const glass = view === 'glass';
   const lit = glass || game.flag('candleLit');
   drawRoomShell(ctx, THEMES.study, 23);
+  drawRug(ctx);
   drawBookcase(ctx, glass);
   drawBlotter(ctx);
   drawPaintingAndSafe(ctx, game, glass);
   drawDoor(ctx, game);
   drawGlobe(ctx, game, glass);
+  drawFloorClutter(ctx);
   drawDesk(ctx, game, glass, t, lit);
   if (glass) drawMoth(ctx, t);
-  const lights = [{ x: 300, y: 90, r: 160, a: 0.35 }];
+  const lights = [{ x: 300, y: 90, r: 160, a: 0.35 }, { x: 330, y: 560, r: 220, a: 0.45 }];
   if (lit) lights.push({ x: 367, y: 240, r: 330, a: 1, warm: 1.2 });
-  lightMap(ctx, [0, 40, 640, 560], lit ? 0.42 : 0.7, lights);
+  lightMap(ctx, [0, 40, 640, 560], lit ? 0.36 : 0.62, lights);
 }
 
 function drawBookcase(ctx, glass) {
@@ -54,10 +56,7 @@ function drawBookcase(ctx, glass) {
   ctx.fillStyle = 'rgba(160,190,150,0.35)';
   roundRect(ctx, x + 120, y + 300, 34, 28, 6);
   ctx.fill();
-  ctx.fillStyle = '#d8d0b8';
-  ctx.beginPath();
-  ctx.arc(x + 137, y + 314, 7, 0, Math.PI * 2);
-  ctx.fill();
+  dot(ctx, x + 137, y + 314, 7, '#d8d0b8');
   // the numbered row
   const rowY = shelves[2];
   const bw = 17;
@@ -65,11 +64,13 @@ function drawBookcase(ctx, glass) {
     const pulled = glass && STUDY_STRAYS.includes(i);
     const bx = x + 12 + i * (bw + 1);
     const bh = 70;
-    const top = rowY - bh + (pulled ? 8 : 0);
+    const top = rowY - bh + (pulled ? 14 : 0);
     if (pulled) {
       // the side of a pulled book catches light
       ctx.fillStyle = '#d8c8a0';
-      ctx.fillRect(bx - 3, top + 2, 3, bh - 4);
+      ctx.fillRect(bx - 5, top + 3, 5, bh - 4);
+      ctx.fillStyle = "rgba(0,0,0,0.5)";
+      ctx.fillRect(bx, rowY - 2, bw, 4);
     }
     ctx.fillStyle = BOOK_COLORS[i];
     ctx.fillRect(bx, top, bw, bh);
@@ -100,19 +101,14 @@ function drawBlotter(ctx) {
   ctx.fillRect(-w / 2, -h / 2, w, h);
   ctx.fillStyle = 'rgba(30,30,70,0.25)';
   for (const [bx, by, r] of [[-40, -20, 8], [30, 22, 6], [44, -26, 4]]) {
-    ctx.beginPath();
-    ctx.arc(bx, by, r, 0, Math.PI * 2);
-    ctx.fill();
+    dot(ctx, bx, by, r);
   }
   ctx.fillStyle = '#1a1a4a';
   ctx.font = 'italic bold 34px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   writeBackwards(ctx, 'MOTH', 0, 4);
-  ctx.fillStyle = '#8a1a1a';
-  ctx.beginPath();
-  ctx.arc(0, -h / 2 + 4, 4, 0, Math.PI * 2);
-  ctx.fill();
+  dot(ctx, 0, -h / 2 + 4, 4, '#8a1a1a');
   ctx.restore();
 }
 
@@ -122,22 +118,8 @@ function drawPaintingAndSafe(ctx, game, glass) {
   if (open) {
     drawSafe(ctx, game);
     // the painting swung out on its left hinge, seen edge-on
-    ctx.fillStyle = vgrad(ctx, py, py + ph, '#c9a24a', '#6a4a14');
-    ctx.beginPath();
-    ctx.moveTo(px - 6, py);
-    ctx.lineTo(px + 26, py + 14);
-    ctx.lineTo(px + 26, py + ph - 14);
-    ctx.lineTo(px - 6, py + ph);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#1a120a';
-    ctx.beginPath();
-    ctx.moveTo(px - 1, py + 8);
-    ctx.lineTo(px + 20, py + 18);
-    ctx.lineTo(px + 20, py + ph - 18);
-    ctx.lineTo(px - 1, py + ph - 8);
-    ctx.closePath();
-    ctx.fill();
+    fillPoly(ctx, [[px - 6, py], [px + 26, py + 14], [px + 26, py + ph - 14], [px - 6, py + ph]], vgrad(ctx, py, py + ph, '#c9a24a', '#6a4a14'));
+    fillPoly(ctx, [[px - 1, py + 8], [px + 20, py + 18], [px + 20, py + ph - 18], [px - 1, py + ph - 8]], '#1a120a');
     return;
   }
   ctx.fillStyle = vgrad(ctx, py, py + ph, '#d8b660', '#5a3e12');
@@ -159,10 +141,7 @@ function drawPaintingAndSafe(ctx, game, glass) {
   ctx.beginPath();
   ctx.ellipse(px + pw / 2, py + 72, 27, 33, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = '#2a1a10';
-  ctx.beginPath();
-  ctx.arc(px + pw / 2, py + 52, 12, 0, Math.PI * 2);
-  ctx.fill();
+  dot(ctx, px + pw / 2, py + 52, 12, '#2a1a10');
   // the hinge, only worth seeing by candlelight
   if (game.flag('candleLit')) {
     ctx.fillStyle = PALETTE.lamp;
@@ -239,10 +218,7 @@ function drawDoor(ctx, game) {
   ctx.moveTo(lx, ly + 30);
   ctx.lineTo(lx, open ? ly + 70 : ly - 10);
   ctx.stroke();
-  ctx.fillStyle = PALETTE.oxblood;
-  ctx.beginPath();
-  ctx.arc(lx, open ? ly + 70 : ly - 12, 8, 0, Math.PI * 2);
-  ctx.fill();
+  dot(ctx, lx, open ? ly + 70 : ly - 12, 8, PALETTE.oxblood);
 }
 
 function drawGlobe(ctx, game, glass) {
@@ -263,10 +239,7 @@ function drawGlobe(ctx, game, glass) {
   const g = ctx.createRadialGradient(cx - 12, cy - 14, 6, cx, cy, r);
   g.addColorStop(0, '#c8b888');
   g.addColorStop(1, '#4a4228');
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.arc(cx, cy, r, 0, Math.PI * 2);
-  ctx.fill();
+  dot(ctx, cx, cy, r, g);
   const stop = glass ? STUDY_GLOBE_GLASS : Number(game.state.flags.globe ?? 0);
   const theta = (stop / 8) * Math.PI * 2;
   // land masses slide with the turn
@@ -286,10 +259,7 @@ function drawGlobe(ctx, game, glass) {
   // the red pin
   const px = cx + Math.sin(theta) * r * 0.78;
   const front = Math.cos(theta) >= -0.1;
-  ctx.fillStyle = front ? PALETTE.clue : 'rgba(255,75,75,0.3)';
-  ctx.beginPath();
-  ctx.arc(px, cy - 6, 5, 0, Math.PI * 2);
-  ctx.fill();
+  dot(ctx, px, cy - 6, 5, front ? PALETTE.clue : 'rgba(255,75,75,0.3)');
   ctx.strokeStyle = '#1a0a0a';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
@@ -359,10 +329,7 @@ function drawDesk(ctx, game, glass, t, lit) {
     ctx.moveTo(404, 322);
     ctx.lineTo(424, 316);
     ctx.stroke();
-    ctx.fillStyle = PALETTE.blood;
-    ctx.beginPath();
-    ctx.arc(425, 316, 2.5, 0, Math.PI * 2);
-    ctx.fill();
+    dot(ctx, 425, 316, 2.5, PALETTE.blood);
   }
 }
 
@@ -370,16 +337,7 @@ function drawHourglass(ctx, x, cy, flipped) {
   ctx.fillStyle = '#3a2414';
   ctx.fillRect(x - 15, cy - 29, 30, 5);
   ctx.fillRect(x - 15, cy + 24, 30, 5);
-  ctx.fillStyle = 'rgba(200,220,230,0.25)';
-  ctx.beginPath();
-  ctx.moveTo(x - 11, cy - 24);
-  ctx.lineTo(x + 11, cy - 24);
-  ctx.lineTo(x + 2, cy);
-  ctx.lineTo(x + 11, cy + 24);
-  ctx.lineTo(x - 11, cy + 24);
-  ctx.lineTo(x - 2, cy);
-  ctx.closePath();
-  ctx.fill();
+  fillPoly(ctx, [[x - 11, cy - 24], [x + 11, cy - 24], [x + 2, cy], [x + 11, cy + 24], [x - 11, cy + 24], [x - 2, cy]], 'rgba(200,220,230,0.25)');
   ctx.fillStyle = '#d8b060';
   ctx.beginPath();
   if (flipped) {
@@ -414,4 +372,72 @@ function drawMoth(ctx, t) {
   ctx.ellipse(x - 5, y, 6, 4 * flap + 1, -0.4, 0, Math.PI * 2);
   ctx.ellipse(x + 5, y, 6, 4 * flap + 1, 0.4, 0, Math.PI * 2);
   ctx.fill();
+}
+
+/** A worn rug under the desk, its pattern half eaten. */
+function drawRug(ctx) {
+  fillPoly(ctx, [[214, 506], [530, 506], [560, 584], [186, 584]], '#3a1a1c');
+  ctx.strokeStyle = 'rgba(201,162,74,0.55)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(226, 512);
+  ctx.lineTo(518, 512);
+  ctx.lineTo(544, 578);
+  ctx.lineTo(202, 578);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.strokeStyle = 'rgba(201,162,74,0.3)';
+  for (let i = 0; i < 7; i += 1) {
+    ctx.beginPath();
+    ctx.ellipse(372, 545, 20 + i * 14, 6 + i * 4, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+}
+
+/** An armchair with its back to the room, scattered pages, a wastebasket. */
+function drawFloorClutter(ctx) {
+  // pages, one with a word circled
+  const pages = [[250, 560, 0.3], [300, 574, -0.2], [470, 552, 0.5]];
+  for (const [x, y, a] of pages) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(a);
+    ctx.fillStyle = '#cfc0a0';
+    ctx.fillRect(-14, -9, 28, 18);
+    ctx.fillStyle = 'rgba(40,30,20,0.5)';
+    for (let i = 0; i < 3; i += 1) ctx.fillRect(-10, -5 + i * 5, 20, 1);
+    ctx.restore();
+  }
+  ctx.strokeStyle = PALETTE.blood;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.ellipse(300, 574, 9, 5, -0.2, 0, Math.PI * 2);
+  ctx.stroke();
+  // wastebasket
+  fillPoly(ctx, [[436, 576], [462, 576], [466, 536], [432, 536]], '#2a2a24');
+  ctx.fillStyle = '#d8c8a0';
+  ctx.beginPath();
+  ctx.arc(444, 534, 6, 0, Math.PI * 2);
+  ctx.arc(455, 532, 5, 0, Math.PI * 2);
+  ctx.fill();
+  // armchair, seen from behind, in front of the bookcase
+  ctx.fillStyle = vgrad(ctx, 430, 590, '#4a2a2e', '#1a0c0e');
+  roundRect(ctx, 40, 438, 136, 120, 18);
+  ctx.fill();
+  ctx.fillStyle = '#3a1e22';
+  roundRect(ctx, 28, 486, 30, 84, 10);
+  ctx.fill();
+  roundRect(ctx, 158, 486, 30, 84, 10);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(201,162,74,0.35)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 4; i += 1) {
+    ctx.beginPath();
+    ctx.moveTo(60 + i * 30, 448);
+    ctx.lineTo(60 + i * 30, 548);
+    ctx.stroke();
+  }
+  ctx.fillStyle = PALETTE.woodDark;
+  ctx.fillRect(44, 566, 10, 22);
+  ctx.fillRect(162, 566, 10, 22);
 }

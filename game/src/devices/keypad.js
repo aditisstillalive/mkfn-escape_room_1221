@@ -2,7 +2,7 @@
 // entered, and three lamps that count down the wrong tries left before it seizes.
 
 import { PALETTE, RULES } from '../config.js';
-import { roundRect } from '../art/paint.js';
+import { dot, roundRect } from '../art/paint.js';
 import { addHit } from '../ui-hits.js';
 import { lastPress } from '../effects.js';
 
@@ -10,11 +10,11 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '↵'];
 
 export function drawKeypad(ctx, game, def, state, box, t) {
   const kw = 42;
-  const kh = 31;
+  const kh = 27;
   const press = lastPress();
   KEYS.forEach((label, i) => {
     const kx = box.x + 14 + (i % 3) * (kw + 5);
-    const ky = box.y + 6 + Math.floor(i / 3) * (kh + 6);
+    const ky = box.y + 6 + Math.floor(i / 3) * (kh + 5);
     const down = press && press.label === label && game.state.clock - press.at < 0.15;
     ctx.fillStyle = down ? '#6a5020' : '#2a2418';
     roundRect(ctx, kx, ky + (down ? 2 : 0), kw, kh, 5);
@@ -61,10 +61,7 @@ export function drawKeypad(ctx, game, def, state, box, t) {
   ctx.fillText('tries before it seizes', dx, dy + 72);
   for (let i = 0; i < RULES.lockoutAfter; i += 1) {
     const lit = i < RULES.lockoutAfter - state.streak;
-    ctx.fillStyle = lit ? '#e0b25a' : '#3a1010';
-    ctx.beginPath();
-    ctx.arc(dx + 136 + i * 16, dy + 72, 5, 0, Math.PI * 2);
-    ctx.fill();
+    dot(ctx, dx + 136 + i * 16, dy + 72, 5, lit ? '#e0b25a' : '#3a1010');
   }
   ctx.font = 'italic 12px Georgia, serif';
   ctx.fillStyle = PALETTE.dim;

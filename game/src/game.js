@@ -1,7 +1,5 @@
-// The game's rules with no drawing in them: which room you are in, what you hold, which glass
-// clues you have noted, which locks are open, the clock, cracks and hints. Input, the screenshot
-// scenes and the node walkthrough all drive the game through these same methods, and the game
-// reports what happened as events (pickup, unlock, crack, ...) for the sound and effects to answer.
+// The rules, with no drawing: room, inventory, glass clues, locks, clock, cracks, hints. Input, shots
+// and tests all drive these methods; outcomes are emitted as events for sound and effects.
 
 import { FRAME_HALF, LAYOUT, MIRROR_X, RULES } from './config.js';
 import { ITEMS, findRecipe } from './items.js';

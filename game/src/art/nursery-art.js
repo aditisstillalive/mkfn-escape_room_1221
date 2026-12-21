@@ -5,7 +5,7 @@
 
 import { PALETTE } from '../config.js';
 import { NURSERY_COUNTS, NURSERY_MOON_MARKS } from '../rooms/nursery.js';
-import { brassDisc, keyhole, lightMap, roundRect, seeded, vgrad, woodBox, writeBackwards } from './paint.js';
+import { dot, fillPoly, brassDisc, keyhole, lightMap, roundRect, seeded, vgrad, woodBox, writeBackwards } from './paint.js';
 import { THEMES, drawRoomShell } from './room-shell.js';
 import { drawDialFace, drawGlint } from './fixtures.js';
 
@@ -26,9 +26,10 @@ export function drawNursery(ctx, game, view, t) {
   drawBlocks(ctx, count('star', glass));
   const lights = [
     { x: 264, y: 150, r: 200, a: 0.8 },
+    { x: 100, y: 140, r: 130, a: 0.9 },
     { x: 410, y: 380, r: 200, a: 0.7, warm: 0.6 },
   ];
-  lightMap(ctx, [0, 40, 640, 560], glass ? 0.38 : 0.5, lights, '10,4,14');
+  lightMap(ctx, [0, 40, 640, 560], glass ? 0.3 : 0.42, lights, "10,4,14");
 }
 
 function drawWindow(ctx, moons) {
@@ -43,14 +44,8 @@ function drawWindow(ctx, moons) {
   const spots = [[x + 40, y + 40, 18], [x + 98, y + 34, 12], [x + 78, y + 96, 14]];
   for (let i = 0; i < moons; i += 1) {
     const [mx, my, r] = spots[i];
-    ctx.fillStyle = '#f2ecc8';
-    ctx.beginPath();
-    ctx.arc(mx, my, r, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(160,150,120,0.5)';
-    ctx.beginPath();
-    ctx.arc(mx - r * 0.3, my - r * 0.2, r * 0.25, 0, Math.PI * 2);
-    ctx.fill();
+    dot(ctx, mx, my, r, '#f2ecc8');
+    dot(ctx, mx - r * 0.3, my - r * 0.2, r * 0.25, 'rgba(160,150,120,0.5)');
   }
   ctx.fillStyle = '#2a1a20';
   ctx.fillRect(x + w / 2 - 3, y, 6, h);
@@ -81,6 +76,14 @@ function drawBird(ctx, x, y, s, t) {
   ctx.quadraticCurveTo(x + 4 * s, y + 4 * s, x, y + 6 * s);
   ctx.quadraticCurveTo(x - 4 * s, y + 4 * s, x - 12 * s, y - 6 * s * (1 + flap));
   ctx.fill();
+  ctx.strokeStyle = '#3a2a2a';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  // a paper body, so each bird reads as one thing to count
+  ctx.fillStyle = '#f4ead6';
+  ctx.beginPath();
+  ctx.ellipse(x, y + 2 * s, 3 * s, 5 * s, 0, 0, Math.PI * 2);
+  ctx.fill();
   ctx.fillStyle = PALETTE.blood;
   ctx.fillRect(x - 1, y + 1, 2, 2);
 }
@@ -105,23 +108,13 @@ function drawMobile(ctx, birds, t) {
     ctx.moveTo(x, 88);
     ctx.lineTo(x, y - 4);
     ctx.stroke();
-    drawBird(ctx, x, y, 1.15, t);
+    drawBird(ctx, x, y, 1.6, t);
   }
 }
 
 function drawDoll(ctx, x, y, facing) {
-  ctx.fillStyle = '#6a3a4a';
-  ctx.beginPath();
-  ctx.moveTo(x - 12, y);
-  ctx.lineTo(x + 12, y);
-  ctx.lineTo(x + 7, y - 26);
-  ctx.lineTo(x - 7, y - 26);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#efe2d2';
-  ctx.beginPath();
-  ctx.arc(x, y - 34, 10, 0, Math.PI * 2);
-  ctx.fill();
+  fillPoly(ctx, [[x - 12, y], [x + 12, y], [x + 7, y - 26], [x - 7, y - 26]], '#6a3a4a');
+  dot(ctx, x, y - 34, 10, '#efe2d2');
   ctx.fillStyle = '#3a2010';
   ctx.beginPath();
   ctx.arc(x, y - 38, 10, Math.PI, Math.PI * 2);
@@ -155,19 +148,10 @@ function drawDollShelf(ctx, dolls) {
 function drawMoonDial(ctx, game, glass, t) {
   const cx = 400;
   const cy = 262;
-  ctx.fillStyle = '#2a1a24';
-  ctx.beginPath();
-  ctx.arc(cx, cy, 50, 0, Math.PI * 2);
-  ctx.fill();
+  dot(ctx, cx, cy, 50, '#2a1a24');
   // crescent crown
-  ctx.fillStyle = PALETTE.gilt;
-  ctx.beginPath();
-  ctx.arc(cx, cy - 52, 10, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.fillStyle = '#2a1a24';
-  ctx.beginPath();
-  ctx.arc(cx + 5, cy - 55, 9, 0, Math.PI * 2);
-  ctx.fill();
+  dot(ctx, cx, cy - 52, 10, PALETTE.gilt);
+  dot(ctx, cx + 5, cy - 55, 9, '#2a1a24');
   const lit = glass && game.flag('tunePlayed');
   const st = game.state.locks.moon;
   drawDialFace(ctx, cx, cy, 38, {
@@ -299,15 +283,7 @@ function drawHorse(ctx, game, glass, t) {
   ctx.beginPath();
   ctx.ellipse(0, -62, 42, 18, 0, 0, Math.PI * 2);
   ctx.fill();
-  ctx.beginPath();
-  ctx.moveTo(-30, -70);
-  ctx.lineTo(-44, -112);
-  ctx.lineTo(-62, -100);
-  ctx.lineTo(-58, -88);
-  ctx.lineTo(-40, -92);
-  ctx.lineTo(-22, -66);
-  ctx.closePath();
-  ctx.fill();
+  fillPoly(ctx, [[-30, -70], [-44, -112], [-62, -100], [-58, -88], [-40, -92], [-22, -66]]);
   ctx.fillStyle = '#7d1d23';
   ctx.beginPath();
   ctx.moveTo(-42, -114);
@@ -315,10 +291,7 @@ function drawHorse(ctx, game, glass, t) {
   ctx.lineTo(-26, -78);
   ctx.quadraticCurveTo(-30, -100, -44, -106);
   ctx.fill();
-  ctx.fillStyle = '#111';
-  ctx.beginPath();
-  ctx.arc(-50, -102, 2.5, 0, Math.PI * 2);
-  ctx.fill();
+  dot(ctx, -50, -102, 2.5, '#111');
   ctx.fillStyle = PALETTE.oxblood;
   ctx.fillRect(-10, -80, 26, 8);
   ctx.restore();
@@ -335,28 +308,13 @@ function drawMusicBox(ctx, game, t) {
   ctx.fillStyle = PALETTE.gilt;
   ctx.fillRect(378, 394, 64, 2);
   if (open) {
-    ctx.fillStyle = '#4a1a2a';
-    ctx.beginPath();
-    ctx.moveTo(378, 382);
-    ctx.lineTo(442, 382);
-    ctx.lineTo(436, 352);
-    ctx.lineTo(384, 352);
-    ctx.closePath();
-    ctx.fill();
+    fillPoly(ctx, [[378, 382], [442, 382], [436, 352], [384, 352]], '#4a1a2a');
     ctx.fillStyle = 'rgba(200,210,240,0.5)';
     ctx.fillRect(388, 356, 44, 22);
     // dancer
     const spin = Math.sin(t * 3);
-    ctx.fillStyle = PALETTE.bone;
-    ctx.beginPath();
-    ctx.arc(410, 362, 3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.moveTo(410, 365);
-    ctx.lineTo(410 - 8 * spin, 378);
-    ctx.lineTo(410 + 8 * spin, 378);
-    ctx.closePath();
-    ctx.fill();
+    dot(ctx, 410, 362, 3, PALETTE.bone);
+    fillPoly(ctx, [[410, 365], [410 - 8 * spin, 378], [410 + 8 * spin, 378]]);
   } else {
     ctx.fillStyle = '#5a2232';
     ctx.fillRect(376, 376, 68, 8);

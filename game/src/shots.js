@@ -1,7 +1,7 @@
 // The screenshot scenes behind ?shot=name. Each plays the real solution forward to a moment of play
 // (and, where the shot shows a mistake, makes the mistake), so every shot is the game's own state:
 //   cover   Room II mid-solve: candle lit, painting swung, safe keypad half entered, books link
-//   vanity  Room I: the glass clock read wrong twice - two cracks - then the right hour half typed
+//   vanity  Room I: the glass clock read by its hands (2:40), twice: caught as the second try cracks
 //   nursery Room III: counting what the glass has more of, chest wheels half set, a hint after a stall
 //   final   Room III: the music has played, the glass moon dial lights its marks, the last dial turning
 
@@ -11,15 +11,15 @@ import { SOLUTION, playStep, playToRoom } from './walkthrough.js';
 
 const PACE = 38;
 
-function play(game, steps) {
-  for (const step of steps) playStep(game, step, PACE);
+function play(game, steps, pace = PACE) {
+  for (const step of steps) playStep(game, step, pace);
 }
 
 const SCENES = {
   cover() {
     const game = new EscapeGame();
     playToRoom(game, 1, PACE);
-    play(game, SOLUTION.study.slice(0, 11));
+    play(game, SOLUTION.study.slice(0, 11), 16);
     game.keypadPress('8');
     game.keypadPress('6');
     game.update(3);
@@ -27,17 +27,15 @@ const SCENES = {
     return { game, t: 14.2 };
   },
   vanity() {
+    // read the glass clock by where its hands point (2:40), twice: the second try is caught as it cracks
     const game = new EscapeGame();
-    play(game, SOLUTION.vanity.slice(0, 6));
-    for (const wrong of ['0240', '0250']) {
+    play(game, SOLUTION.vanity.slice(0, 6), 14);
+    for (const wrong of ['0240', '0240']) {
+      game.update(9);
       for (const d of wrong) game.keypadPress(d);
       game.keypadEnter();
-      game.update(PACE);
     }
-    game.keypadPress('1');
-    game.keypadPress('0');
-    game.update(0.5);
-    game.say('The glass clock says another hour, and its face is turned: read its numerals, not where its hands point.', 'clue');
+    game.update(0.12);
     return { game, t: 3.1 };
   },
   nursery() {
