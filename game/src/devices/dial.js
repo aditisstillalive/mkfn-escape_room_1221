@@ -3,9 +3,9 @@
 // third is set), and buttons to turn, set or clear.
 
 import { PALETTE } from '../config.js';
-import { dialDirectionFor } from '../locks.js';
+import { dialDirectionFor, notReadyText } from '../locks.js';
 import { drawDialFace } from '../art/fixtures.js';
-import { roundRect } from '../art/paint.js';
+import { roundRect, wrapLines } from '../art/paint.js';
 import { deviceButton } from '../ui-kit.js';
 
 export function drawDial(ctx, game, def, state, box, t) {
@@ -19,7 +19,8 @@ export function drawDial(ctx, game, def, state, box, t) {
     ctx.font = 'italic 13px Georgia, serif';
     ctx.textAlign = 'center';
     ctx.fillStyle = PALETTE.bone;
-    ctx.fillText(def.notReadyText, box.x + box.w / 2 + 60, box.y + 76);
+    const lines = wrapLines(ctx, notReadyText(def, game), 220);
+    lines.forEach((line, i) => ctx.fillText(line, box.x + box.w / 2 + 60, box.y + 76 + (i - (lines.length - 1) / 2) * 17));
     ctx.textAlign = 'left';
     return;
   }

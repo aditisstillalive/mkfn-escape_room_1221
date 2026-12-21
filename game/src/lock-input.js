@@ -2,7 +2,7 @@
 // what a wrong answer costs. Mixed into EscapeGame, so input, shots and tests call game.dialTurn(...).
 
 import { RULES } from './config.js';
-import { KIND_DIAL, KIND_KEYPAD, KIND_LEVER, KIND_WHEELS, answerIsRight, dialStep, resetDial } from './locks.js';
+import { KIND_DIAL, KIND_KEYPAD, KIND_LEVER, KIND_WHEELS, answerIsRight, dialStep, notReadyText, resetDial } from './locks.js';
 
 export const lockInput = {
   /** Whether the focused device is ready for input; says why not when it is not. */
@@ -17,7 +17,7 @@ export const lockInput = {
     }
     if (f.def.requires && !f.def.requires(this)) {
       this.emit('deny');
-      this.say(f.def.notReadyText, 'bad');
+      this.say(notReadyText(f.def, this), 'bad');
       return null;
     }
     return f;
@@ -65,7 +65,7 @@ export const lockInput = {
     f.state.picks.push(f.state.position);
     f.state.dirs.push(f.state.lastDir);
     f.state.lastDir = 0;
-    this.emit('set', { value: f.state.position });
+    this.emit('set', { value: f.state.position, picks: [...f.state.picks], of: f.def.code.length });
     if (f.state.picks.length === f.def.code.length) this.submit(f);
   },
 
@@ -115,12 +115,13 @@ export const lockInput = {
     if (f.def.kind === KIND_KEYPAD) f.state.entry = '';
     if (f.def.kind === KIND_DIAL) resetDial(f.state);
     let line = `${text} The glass cracks: +${RULES.wrongPenaltySeconds} s.`;
-    if (f.state.streak >= RULES.lockoutAfter) {
+    const seized = f.state.streak >= RULES.lockoutAfter;
+    if (seized) {
       f.state.lockoutUntil = s.clock + RULES.lockoutSeconds;
       f.state.streak = 0;
       line += ` It seizes for ${RULES.lockoutSeconds} s.`;
     }
-    this.emit('crack', { lock: f.def.id });
+    this.emit('crack', { lock: f.def.id, seized });
     this.say(line, 'bad');
   },
 };

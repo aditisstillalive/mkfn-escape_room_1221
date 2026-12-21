@@ -23,9 +23,9 @@ and the file/function names carry criterion 5.
 ## Cover-shot spec
 Room II (The Study) mid-solve: candle lit, painting swung, safe keypad half-entered, four discrepancies
 noted with numbered badges on both halves, the newest link (books: real vs glass) drawn across the mirror,
-inventory holding 3 items, journal listing the glass clues, HUD with locks 1/3, clues 4/6, time, cracks.
+inventory holding 2 items, journal listing the glass clues, HUD with locks 1/3, clues 4/6, time, cracks.
 Shots 2-4: Room I keypad after three wrong codes (cracks + SEIZED countdown), Room III after a real stall
-(lamp lit, hint showing, key bow held to combine with the stem),
+(lamp lit, hint stamped across the glass, key bow held to combine with the stem),
 Room III final moon dial with the glass lighting the positions.
 
 ## Rooms and chains

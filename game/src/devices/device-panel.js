@@ -62,7 +62,7 @@ export function drawDevicePanel(ctx, game, t) {
 function statusOf(game, def, state) {
   if (state.open) return { text: 'OPEN', color: PALETTE.ok };
   if (state.lockoutUntil > game.state.clock) return { text: 'SEIZED', color: '#ff6060' };
-  if (def.requires && !def.requires(game)) return { text: 'NOT FITTED', color: PALETTE.dim };
+  if (def.requires && !def.requires(game)) return { text: 'NOT READY', color: PALETTE.dim };
   if (state.wrong) return { text: `LOCKED · ${state.wrong} WRONG`, color: '#ff8080' };
   return { text: 'LOCKED', color: PALETTE.blood };
 }

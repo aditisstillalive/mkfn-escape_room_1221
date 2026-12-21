@@ -148,8 +148,11 @@ export const vanity = {
       start: 12,
       code: VANITY_DIAL_MARKS,
       final: true,
-      requires: (game) => game.flag('knobFitted'),
-      notReadyText: 'There is no dial to turn, only a bare spindle.',
+      // the knob makes it turn; the mended note says how ("set left, right, left"), so it is not optional
+      requires: (game) => game.flag('knobFitted') && game.has('whole-note'),
+      notReadyText: (game) => (game.flag('knobFitted')
+        ? 'The dial turns, but which way to set it? Something torn in two must say.'
+        : 'There is no dial to turn, only a bare spindle.'),
       prompt: 'The door dial: turn to a number and set it, three times. Which way you turn matters.',
       wrongText: 'The bolt does not move.',
       openText: 'The bolt draws back. Beyond the door, the glass goes on.',

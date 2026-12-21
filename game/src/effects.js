@@ -1,6 +1,7 @@
 // Instant answers to what the player does: a picked-up item flies from the room into its tray
 // slot, a combine sparks, an opened lock rings gold, a noted glass clue ripples, a wrong code shakes
-// the room and flashes the glass. Fed by the game's events, drawn over everything each frame.
+// the room and flashes the glass, and the big moments get a stamp (stamps.js). Fed by the game's
+// events, drawn over everything each frame.
 
 import { dot } from './art/paint.js';
 import { FRAME_HALF, MIRROR_X, PALETTE } from './config.js';
@@ -8,6 +9,7 @@ import { ITEMS } from './items.js';
 import { SIDE_GLASS } from './game.js';
 import { slotRect } from './inventory-tray.js';
 import { drawItemIcon } from './art/item-icons.js';
+import { drawStamps, resetStamps, stampFor } from './stamps.js';
 
 let live = [];
 let shakeUntil = 0;
@@ -23,12 +25,14 @@ export function resetEffects() {
   live = [];
   shakeUntil = 0;
   press = null;
+  resetStamps();
 }
 
 /** Turn the game's events into effects; `now` is the game clock. */
 export function absorbEvents(game, events) {
   for (const e of events) {
     const now = e.at ?? game.state.clock;
+    stampFor(game, e, now);
     if (e.type === 'pickup') {
       const to = slotRect(e.slot);
       live.push({ kind: 'fly', item: e.item, x0: e.x ?? 640, y0: e.y ?? 300, x1: to.x + to.w / 2, y1: to.y + 22, t0: now, life: 0.7 });
@@ -62,6 +66,7 @@ export function shakeOffset(now) {
 }
 
 export function drawEffects(ctx, now) {
+  drawStamps(ctx, now);
   live = live.filter((fx) => now - fx.t0 < fx.life);
   for (const fx of live) {
     const p = (now - fx.t0) / fx.life;

@@ -126,7 +126,7 @@ export class EscapeGame {
     if (s.inventory.includes(item)) return;
     if (s.inventory.length >= RULES.inventorySlots) {
       // never lose an item: it waits on the floor and comes to hand when a slot is free
-      if (!s.waiting.includes(item)) s.waiting.push(item);
+      if (!s.waiting.some((w) => w.item === item)) s.waiting.push({ item, from: fromObject });
       this.emit('deny');
       this.say(`Your hands are full (${RULES.inventorySlots} things). You set the ${ITEMS[item].name.toLowerCase()} down until a slot is free.`, 'bad');
       return;
@@ -137,13 +137,23 @@ export class EscapeGame {
     this.progress();
   }
 
-  take(item) {
+  /** Remove a held item; a slot it frees goes to the first item waiting on the floor, unless `refill` is false. */
+  take(item, refill = true) {
     const s = this.state;
     const index = s.inventory.indexOf(item);
     if (index === -1) return;
     s.inventory.splice(index, 1);
     if (s.selected !== null && s.selected >= s.inventory.length) s.selected = null;
-    if (s.waiting.length) this.give(s.waiting.shift());
+    if (refill) this.refill();
+  }
+
+  /** A waiting item comes to hand: it flies from where it was found, and that counts as progress. */
+  refill() {
+    const s = this.state;
+    if (!s.waiting.length || s.inventory.length >= RULES.inventorySlots) return;
+    const { item, from } = s.waiting.shift();
+    this.give(item, from);
+    this.say(`With a hand free, you pick up the ${ITEMS[item].name.toLowerCase()}.`, 'good');
   }
 
   objectCenter(objOrId, side) {
@@ -289,10 +299,12 @@ export class EscapeGame {
       this.say(`The ${ITEMS[first].name.toLowerCase()} and the ${ITEMS[second].name.toLowerCase()} do not go together.`);
       return;
     }
-    for (const id of [first, second]) if (id !== recipe.keep) this.take(id);
+    // the made item takes its slot before anything waiting on the floor is picked up
+    for (const id of [first, second]) if (id !== recipe.keep) this.take(id, false);
     this.give(recipe.makes);
     this.emit('combine', { item: recipe.makes, slot: s.inventory.indexOf(recipe.makes) });
     this.say(recipe.text, 'good');
+    this.refill();
   }
 
   // ---- code locks ----
@@ -347,7 +359,7 @@ export class EscapeGame {
     s.hintsUsed += 1;
     s.hint = { text: hint.text, at: s.clock, tier: hint.tier };
     s.lastProgress = s.clock;
-    this.emit('hint');
+    this.emit('hint', { text: hint.text });
     this.say(hint.text, 'hint');
   }
 

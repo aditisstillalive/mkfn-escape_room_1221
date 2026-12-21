@@ -10,6 +10,11 @@ export const KIND_LEVER = 'lever';
 /** The word each lock kind goes by on badges and tags. */
 export const KIND_WORD = { [KIND_KEY]: 'KEY', [KIND_KEYPAD]: 'KEYPAD', [KIND_DIAL]: 'DIAL', [KIND_WHEELS]: 'WHEELS', [KIND_LEVER]: 'LEVER' };
 
+/** Why a lock that `requires` something is not ready yet: a fixed line, or one that depends on the game. */
+export function notReadyText(def, game) {
+  return typeof def.notReadyText === 'function' ? def.notReadyText(game) : def.notReadyText;
+}
+
 /** Fresh state for one lock definition. */
 export function createLockState(def) {
   const state = { open: false, streak: 0, lockoutUntil: 0, wrong: 0, flash: 0, status: '' };

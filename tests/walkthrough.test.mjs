@@ -174,3 +174,35 @@ test('a hint keeps the lamp lit while it shows, and new progress puts it out', (
   playStep(game, ['glass', 'writing']);
   assert.equal(game.state.hint, null);
 });
+
+test('a combine takes its slot before a waiting item, which then flies in from where it was found', () => {
+  const game = new EscapeGame();
+  game.state.inventory = ['note-left', 'note-right', 'match', 'matchbox', 'study-letter', 'globe-key', 'agree-card', 'key-bow'];
+  game.give('brass-key', 'rug');
+  assert.ok(!game.has('brass-key'));
+  game.drainEvents();
+  game.update(5);
+  game.selectItem(0);
+  game.selectItem(1);
+  const inv = game.state.inventory;
+  assert.ok(game.has('whole-note') && game.has('brass-key'));
+  assert.ok(inv.indexOf('whole-note') < inv.indexOf('brass-key'), 'the made item is placed first');
+  const pickup = game.drainEvents().find((e) => e.type === 'pickup' && e.item === 'brass-key');
+  assert.deepEqual([pickup.x, pickup.y], [game.objectCenter('rug', 'real').x, game.objectCenter('rug', 'real').y]);
+  assert.equal(game.state.lastProgress, game.state.clock, 'its landing counts as progress');
+});
+
+test('the door dial will not turn until the torn note is mended', () => {
+  const game = new EscapeGame();
+  const steps = SOLUTION.vanity.filter((s) => s[0] !== 'combine' && s[0] !== 'dial');
+  steps.forEach((s) => playStep(game, s));
+  assert.ok(game.flag('knobFitted'));
+  game.focusLock('door');
+  game.dialTurn(-1);
+  assert.equal(game.state.locks.door.position, 12, 'the dial refuses without the mended note');
+  assert.match(game.state.message.text, /torn in two/);
+  playStep(game, ['combine', 'note-left', 'note-right']);
+  game.focusLock('door');
+  game.dialTurn(-1);
+  assert.equal(game.state.locks.door.position, 11);
+});

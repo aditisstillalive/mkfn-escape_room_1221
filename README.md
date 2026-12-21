@@ -32,7 +32,7 @@ Serve `game/` with any static server (`node serve.ts`, then open http://localhos
 | `game/src/mirror.js`, `clue-links.js` | the reflected half, the gilt frame, cracks; badges linking real and reflected objects |
 | `game/src/art/*.js` | each room's canvas art, shared fixtures, item icons, paint helpers |
 | `game/src/devices/*.js` | keypad, dial, wheels and lever close-ups |
-| `game/src/hud.js`, `inventory-tray.js`, `journal.js`, `ui-kit.js`, `overlays.js`, `effects.js` | interface and feedback |
+| `game/src/hud.js`, `inventory-tray.js`, `journal.js`, `ui-kit.js`, `overlays.js`, `effects.js`, `stamps.js` | interface and feedback (stamps: big words for cracks, seizures, whispers, dial sets) |
 | `game/src/audio.js` | every sound, synthesised with WebAudio |
 | `game/src/walkthrough.js`, `shots.js` | the scripted solution; the screenshot scenes built from it |
 | `tests/walkthrough.test.mjs` | `node --test tests/*.test.mjs`: escapes all rooms headless, checks penalties and hint gating |
