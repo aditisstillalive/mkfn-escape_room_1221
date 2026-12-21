@@ -1,53 +1,73 @@
-// Keyboard and pointer input. Held keys give a steering direction; one-shot presses (start or
-// restart, pause) are queued as bit flags and taken once by the loop, so a press between two
-// frames is never lost and never counted twice.
+// Mouse and keyboard. The canvas is letterboxed to the window; pointer positions are turned back
+// into the 1280x800 layout. A click goes to the interface first (slots, keys, buttons), then the room.
+// Keys: digits type on a focused keypad (else pick inventory slots), Backspace clears, Enter
+// enters / sets / tries / pulls, arrows turn a dial, H asks for a hint, M mutes, Esc lets go, R restarts.
 
-export const ACTION_CONFIRM = 1;
-export const ACTION_PAUSE = 2;
+import { VIEW } from './config.js';
+import { KIND_DIAL, KIND_KEYPAD, KIND_LEVER, KIND_WHEELS } from './locks.js';
+import { hitAt } from './ui-hits.js';
+import { startAudio, toggleMute } from './audio.js';
 
-const LEFT = new Set(['ArrowLeft', 'KeyA']);
-const RIGHT = new Set(['ArrowRight', 'KeyD']);
-const CONFIRM = new Set(['Space', 'Enter']);
-const PAUSE = new Set(['KeyP', 'Escape']);
+export function attachInput(canvas, getGame, view, onRestart) {
+  const pointer = { x: 0, y: 0, inside: false };
 
-export function createInput(target) {
-  let left = false;
-  let right = false;
-  let actions = 0;
+  const toLogical = (event) => {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (event.clientX - rect.left - view.offsetX) / view.scale,
+      y: (event.clientY - rect.top - view.offsetY) / view.scale,
+    };
+  };
+
+  canvas.addEventListener('pointermove', (event) => {
+    const p = toLogical(event);
+    pointer.x = p.x;
+    pointer.y = p.y;
+    pointer.inside = p.x >= 0 && p.y >= 0 && p.x <= VIEW.width && p.y <= VIEW.height;
+    canvas.style.cursor = hitAt(p.x, p.y) || getGame().hitTest(p.x, p.y)?.object ? 'pointer' : 'default';
+  });
+  canvas.addEventListener('pointerleave', () => {
+    pointer.inside = false;
+  });
+  canvas.addEventListener('pointerdown', (event) => {
+    startAudio();
+    const p = toLogical(event);
+    const game = getGame();
+    if (event.button === 2) {
+      game.state.selected = null;
+      return;
+    }
+    const region = hitAt(p.x, p.y);
+    if (region) region.action();
+    else game.clickWorld(p.x, p.y);
+  });
+  canvas.addEventListener('contextmenu', (event) => event.preventDefault());
 
   window.addEventListener('keydown', (event) => {
-    if (LEFT.has(event.code)) left = true;
-    else if (RIGHT.has(event.code)) right = true;
-    else if (CONFIRM.has(event.code)) {
-      if (!event.repeat) actions |= ACTION_CONFIRM;
-    } else if (PAUSE.has(event.code)) {
-      if (!event.repeat) actions |= ACTION_PAUSE;
-    } else return;
+    startAudio();
+    const game = getGame();
+    const key = event.key;
+    const focused = game.focusedLock();
+    const kind = focused && !focused.state.open ? focused.def.kind : null;
+    if (/^[0-9]$/.test(key)) {
+      if (kind === KIND_KEYPAD) game.keypadPress(key);
+      else if (key !== '0') game.selectItem(Number(key) - 1);
+    } else if (key === 'Backspace') {
+      if (kind === KIND_KEYPAD) game.keypadClear();
+    } else if (key === 'Enter') {
+      if (kind === KIND_KEYPAD) game.keypadEnter();
+      else if (kind === KIND_DIAL) game.dialSet();
+      else if (kind === KIND_WHEELS) game.wheelTry();
+      else if (kind === KIND_LEVER) game.leverPull();
+    } else if (key === 'ArrowLeft' && kind === KIND_DIAL) game.dialTurn(-1);
+    else if (key === 'ArrowRight' && kind === KIND_DIAL) game.dialTurn(1);
+    else if (key === 'h' || key === 'H') game.requestHint();
+    else if (key === 'm' || key === 'M') game.say(toggleMute() ? 'Sound off.' : 'Sound on.');
+    else if (key === 'Escape') game.state.selected = null;
+    else if ((key === 'r' || key === 'R') && game.state.phase === 'won') onRestart();
+    else return;
     event.preventDefault();
   });
-  window.addEventListener('keyup', (event) => {
-    if (LEFT.has(event.code)) left = false;
-    else if (RIGHT.has(event.code)) right = false;
-  });
-  // A key released while the tab is hidden never sends keyup: let go of everything on blur.
-  window.addEventListener('blur', () => {
-    left = false;
-    right = false;
-  });
-  target.addEventListener('pointerdown', () => {
-    actions |= ACTION_CONFIRM;
-  });
 
-  return {
-    /** -1 for left, 1 for right, 0 for neither or both. */
-    direction() {
-      return (right ? 1 : 0) - (left ? 1 : 0);
-    },
-    /** The one-shot presses since the last call, as ACTION_* flags. */
-    takeActions() {
-      const taken = actions;
-      actions = 0;
-      return taken;
-    },
-  };
+  return pointer;
 }
