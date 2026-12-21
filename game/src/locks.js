@@ -7,14 +7,16 @@ export const KIND_DIAL = 'dial';
 export const KIND_WHEELS = 'wheels';
 export const KIND_LEVER = 'lever';
 
+/** The word each lock kind goes by on badges and tags. */
+export const KIND_WORD = { [KIND_KEY]: 'KEY', [KIND_KEYPAD]: 'KEYPAD', [KIND_DIAL]: 'DIAL', [KIND_WHEELS]: 'WHEELS', [KIND_LEVER]: 'LEVER' };
+
 /** Fresh state for one lock definition. */
 export function createLockState(def) {
   const state = { open: false, streak: 0, lockoutUntil: 0, wrong: 0, flash: 0, status: '' };
   if (def.kind === KIND_KEYPAD) state.entry = '';
   if (def.kind === KIND_DIAL) {
     state.position = def.start ?? 12;
-    state.picks = [];
-    state.angle = 0;
+    resetDial(state);
   }
   if (def.kind === KIND_WHEELS) state.wheels = def.code.split('').map(() => 0);
   if (def.kind === KIND_LEVER) state.pull = 0;
@@ -36,7 +38,7 @@ export function lockAnswer(def, state) {
 
 /** Whether a code lock's answer is its code. */
 export function answerIsRight(def, state) {
-  if (def.kind === KIND_DIAL) return state.picks.join('-') === def.code.join('-');
+  if (def.kind === KIND_DIAL) return state.picks.join('-') === def.code.join('-') && dialTurnsRight(state.dirs);
   return lockAnswer(def, state) === def.code;
 }
 
@@ -48,7 +50,19 @@ export function dialStep(position, dir, size = 12) {
   return next;
 }
 
-/** The turning direction the dial expects for its next pick: left, right, left. */
+/** Forget a dial's picks and the way it was last turned. */
+export function resetDial(state) {
+  state.picks = [];
+  state.dirs = [];
+  state.lastDir = 0;
+}
+
+/** The turning direction the dial expects for pick `pickIndex`: left, right, left. */
 export function dialDirectionFor(pickIndex) {
   return pickIndex % 2 === 0 ? 'left' : 'right';
+}
+
+/** Whether each pick was turned to the way the dial expects: -1 (left), +1 (right), -1 (left). */
+export function dialTurnsRight(dirs) {
+  return dirs.every((d, i) => d === (dialDirectionFor(i) === 'left' ? -1 : 1));
 }

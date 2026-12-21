@@ -169,7 +169,7 @@ export const nursery = {
       final: true,
       requires: (game) => game.flag('crankFitted'),
       notReadyText: 'The moon dial needs a crank.',
-      prompt: 'The moon dial: turn and set three numerals.',
+      prompt: 'The moon dial: set three numerals, turning left, then right, then left, as the door dial wanted.',
       wrongText: 'The moon dial grinds back to twelve.',
       openText: 'The last numeral clicks. The glass goes soft as water.',
     },

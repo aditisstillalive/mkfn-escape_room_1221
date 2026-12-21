@@ -4,9 +4,9 @@
 
 import { VIEW } from './config.js';
 import { EscapeGame } from './game.js';
-import { drawFrame } from './renderer.js';
 import { attachInput } from './input.js';
 import { playEvents } from './audio.js';
+import { drawFrame } from './renderer.js';
 import { absorbEvents, resetEffects } from './effects.js';
 import { buildShot } from './shots.js';
 

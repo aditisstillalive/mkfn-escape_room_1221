@@ -9,6 +9,7 @@ import { THEMES, drawRoomShell } from './room-shell.js';
 import { drawClockFace, drawDialFace, drawFlame, drawGlint } from './fixtures.js';
 
 export function drawVanity(ctx, game, view, t) {
+  if (view === 'glow') return; // nothing in this room shines through the glass's wash
   const glass = view === 'glass';
   drawRoomShell(ctx, THEMES.vanity, 11);
   drawWriting(ctx);

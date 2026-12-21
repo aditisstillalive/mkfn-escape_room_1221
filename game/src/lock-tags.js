@@ -2,9 +2,8 @@
 // while shut, green once open, so the room's three locks can be counted at a glance.
 
 import { PALETTE } from './config.js';
+import { KIND_WORD } from './locks.js';
 import { roundRect } from './art/paint.js';
-
-const KIND_WORD = { key: 'KEY', keypad: 'KEYPAD', dial: 'DIAL', wheels: 'WHEELS', lever: 'LEVER' };
 
 export function drawLockTags(ctx, game) {
   const s = game.state;

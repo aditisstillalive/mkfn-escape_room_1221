@@ -2,10 +2,8 @@
 // telemetry a player watches: glass clues noted, cracks, hints taken and the clock with penalties.
 
 import { LAYOUT, PALETTE } from './config.js';
-import { KIND_DIAL, KIND_KEY, KIND_KEYPAD, KIND_LEVER, KIND_WHEELS } from './locks.js';
+import { KIND_WORD } from './locks.js';
 import { vgrad } from './art/paint.js';
-
-const KIND_GLYPH = { [KIND_KEY]: 'KEY', [KIND_KEYPAD]: 'KEYPAD', [KIND_DIAL]: 'DIAL', [KIND_WHEELS]: 'WHEELS', [KIND_LEVER]: 'LEVER' };
 
 export function formatTime(seconds) {
   const s = Math.max(0, Math.floor(seconds));
@@ -34,7 +32,7 @@ export function drawHud(ctx, game) {
   let bx = 470;
   room.locks.forEach((def, i) => {
     const open = s.locks[def.id]?.open;
-    const label = `${i + 1} ${KIND_GLYPH[def.kind]}`;
+    const label = `${i + 1} ${KIND_WORD[def.kind]}`;
     ctx.font = 'bold 12px Georgia, serif';
     const bw = ctx.measureText(label).width + 30;
     ctx.fillStyle = open ? 'rgba(80,140,80,0.35)' : 'rgba(125,29,35,0.45)';

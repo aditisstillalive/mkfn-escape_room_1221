@@ -217,10 +217,9 @@ export const study = {
       label: 'Door lever',
       final: true,
       prompt: 'A lever beside the door. It will only pull through once.',
-      agreement(game) {
-        const checks = [game.flag('candleLit'), game.flag('hourglassFlipped'), Number(game.state.flags.globe) === STUDY_GLOBE_GLASS];
-        return { matched: checks.filter(Boolean).length, total: checks.length };
-      },
+      /** True only when all three agree with the glass; a jam never says how many do. */
+      agrees: (game) => [game.flag('candleLit'), game.flag('hourglassFlipped'), Number(game.state.flags.globe) === STUDY_GLOBE_GLASS].every(Boolean),
+      wrongText: 'The lever jams. Something here still differs from the glass.',
       openText: 'The room agrees with the glass. The lever pulls through and the door falls open.',
     },
   ],

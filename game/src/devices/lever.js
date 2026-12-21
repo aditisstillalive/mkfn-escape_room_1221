@@ -1,9 +1,9 @@
 // The accord lever, up close: a long iron lever that only pulls through when the room agrees with
-// the glass. It shows no lamps for the parts: a pull that fails says how many agree, and cracks.
+// the glass. It shows no lamps for the parts: a failed pull only jams and cracks, never says how close.
 
 import { PALETTE } from '../config.js';
 import { dot, brassDisc } from '../art/paint.js';
-import { deviceButton } from './dial.js';
+import { deviceButton } from '../ui-kit.js';
 
 export function drawLever(ctx, game, def, state, box) {
   const px = box.x + 70;

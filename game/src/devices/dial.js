@@ -1,11 +1,12 @@
 // The combination dial, up close: a heavy brass dial numbered 1 to 12 that clicks a stop at a
-// time, the three numbers set so far, and which way to turn next (left, right, left).
+// time, the three numbers set so far, which way to turn for each (left, right, left: checked when the
+// third is set), and buttons to turn, set or clear.
 
 import { PALETTE } from '../config.js';
 import { dialDirectionFor } from '../locks.js';
 import { drawDialFace } from '../art/fixtures.js';
 import { roundRect } from '../art/paint.js';
-import { addHit } from '../ui-hits.js';
+import { deviceButton } from '../ui-kit.js';
 
 export function drawDial(ctx, game, def, state, box, t) {
   const ready = !def.requires || def.requires(game);
@@ -24,7 +25,7 @@ export function drawDial(ctx, game, def, state, box, t) {
   }
 
   // the numbers set so far
-  const sx = box.x + 170;
+  const sx = box.x + 158;
   ctx.font = '12px Georgia, serif';
   ctx.fillStyle = PALETTE.dim;
   ctx.textAlign = 'left';
@@ -47,29 +48,14 @@ export function drawDial(ctx, game, def, state, box, t) {
   }
   ctx.textAlign = 'left';
 
-  // buttons: turn left, turn right, set
+  // buttons: turn left, turn right, set, clear
   const by = box.y + 76;
-  button(ctx, sx, by, 64, 32, '⟲ LEFT', () => game.dialTurn(-1));
-  button(ctx, sx + 70, by, 64, 32, 'RIGHT ⟳', () => game.dialTurn(1));
-  button(ctx, sx + 140, by, 70, 32, 'SET', () => game.dialSet(), PALETTE.ok);
+  deviceButton(ctx, sx, by, 58, 32, '⟲ LEFT', () => game.dialTurn(-1));
+  deviceButton(ctx, sx + 62, by, 58, 32, 'RIGHT ⟳', () => game.dialTurn(1));
+  deviceButton(ctx, sx + 124, by, 48, 32, 'SET', () => game.dialSet(), PALETTE.ok);
+  deviceButton(ctx, sx + 176, by, 52, 32, 'CLEAR', () => game.dialClear(), PALETTE.dim);
+  const turned = state.lastDir < 0 ? 'left' : state.lastDir > 0 ? 'right' : '-';
   ctx.font = 'italic 11px Georgia, serif';
   ctx.fillStyle = PALETTE.dim;
-  ctx.fillText(`at ${state.position} · arrows turn, Enter sets · wrong = crack`, sx, by + 44);
+  ctx.fillText(`at ${state.position}, turned ${turned} · Enter sets, Backspace clears`, sx, by + 44);
 }
-
-function button(ctx, x, y, w, h, label, action, color = PALETTE.bone) {
-  ctx.fillStyle = '#2a2418';
-  roundRect(ctx, x, y, w, h, 5);
-  ctx.fill();
-  ctx.strokeStyle = PALETTE.brassDark;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.font = 'bold 13px Georgia, serif';
-  ctx.textAlign = 'center';
-  ctx.fillStyle = color;
-  ctx.fillText(label, x + w / 2, y + h / 2 + 1);
-  ctx.textAlign = 'left';
-  addHit(x, y, w, h, action);
-}
-
-export { button as deviceButton };

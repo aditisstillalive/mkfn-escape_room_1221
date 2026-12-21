@@ -1,6 +1,6 @@
 // Mouse and keyboard. The canvas is letterboxed to the window; pointer positions are turned back
 // into the 1280x800 layout. A click goes to the interface first (slots, keys, buttons), then the room.
-// Keys: digits type on a focused keypad (else pick inventory slots), Backspace clears, Enter
+// Keys: digits type on a focused keypad (else pick inventory slots), Backspace clears a keypad or dial, Enter
 // enters / sets / tries / pulls, arrows turn a dial, H asks for a hint, M mutes, Esc lets go, R restarts.
 
 import { VIEW } from './config.js';
@@ -54,6 +54,7 @@ export function attachInput(canvas, getGame, view, onRestart) {
       else if (key !== '0') game.selectItem(Number(key) - 1);
     } else if (key === 'Backspace') {
       if (kind === KIND_KEYPAD) game.keypadClear();
+      else if (kind === KIND_DIAL) game.dialClear();
     } else if (key === 'Enter') {
       if (kind === KIND_KEYPAD) game.keypadEnter();
       else if (kind === KIND_DIAL) game.dialSet();

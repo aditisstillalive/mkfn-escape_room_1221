@@ -12,6 +12,10 @@ import { drawCandle } from './fixtures.js';
 const BOOK_COLORS = ['#7a2a2a', '#2a4a6a', '#6a6a2a', '#3a5a3a', '#5a2a5a', '#8a5a2a', '#2a5a5a', '#6a3a1a', '#4a4a5a'];
 
 export function drawStudy(ctx, game, view, t) {
+  if (view === 'glow') {
+    drawPulledBooksGlow(ctx);
+    return;
+  }
   const glass = view === 'glass';
   const lit = glass || game.flag('candleLit');
   drawRoomShell(ctx, THEMES.study, 23);
@@ -58,13 +62,9 @@ function drawBookcase(ctx, glass) {
   ctx.fill();
   dot(ctx, x + 137, y + 314, 7, '#d8d0b8');
   // the numbered row
-  const rowY = shelves[2];
-  const bw = 17;
   STUDY_BOOKS.forEach((n, i) => {
     const pulled = glass && STUDY_STRAYS.includes(i);
-    const bx = x + 12 + i * (bw + 1);
-    const bh = 70;
-    const top = rowY - bh + (pulled ? 14 : 0);
+    const { bx, top, bw, bh, rowY } = bookRect(i, pulled);
     if (pulled) {
       // the side of a pulled book catches light
       ctx.fillStyle = '#d8c8a0';
@@ -84,12 +84,40 @@ function drawBookcase(ctx, glass) {
     ctx.textBaseline = 'middle';
     ctx.fillStyle = PALETTE.bone;
     ctx.fillText(String(n), bx + bw / 2, top + bh / 2);
-    if (pulled) {
-      ctx.strokeStyle = 'rgba(255,240,200,0.8)';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(bx - 0.5, top - 0.5, bw + 1, bh + 1);
-    }
   });
+}
+
+/** Where book `i` of the numbered row stands; a pulled book sits 14 px further out and down. */
+function bookRect(i, pulled) {
+  const bw = 17;
+  const bh = 70;
+  const rowY = 84 + 246;
+  return { bx: 26 + i * (bw + 1), top: rowY - bh + (pulled ? 14 : 0), bw, bh, rowY };
+}
+
+/** Drawn over the glass after its cold wash: the four pulled books rim-lit, their numbers large. */
+function drawPulledBooksGlow(ctx) {
+  ctx.save();
+  ctx.font = 'bold 18px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for (const i of STUDY_STRAYS) {
+    const { bx, top, bw, bh } = bookRect(i, true);
+    ctx.shadowColor = '#ffe2a0';
+    ctx.shadowBlur = 14;
+    ctx.strokeStyle = '#fff4d8';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(bx - 1, top - 1, bw + 2, bh + 2);
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = 'rgba(255,236,190,0.22)';
+    ctx.fillRect(bx, top, bw, bh);
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = '#140c04';
+    ctx.strokeText(String(STUDY_BOOKS[i]), bx + bw / 2, top + bh / 2);
+    ctx.fillStyle = '#fffaf0';
+    ctx.fillText(String(STUDY_BOOKS[i]), bx + bw / 2, top + bh / 2);
+  }
+  ctx.restore();
 }
 
 function drawBlotter(ctx) {
@@ -97,13 +125,14 @@ function drawBlotter(ctx) {
   ctx.save();
   ctx.translate(x + w / 2, y + h / 2);
   ctx.rotate(0.04);
-  ctx.fillStyle = '#c8c0d8';
+  // a dim blotting sheet: the backwards word reads, but the eye goes to the glass first
+  ctx.fillStyle = '#8a8298';
   ctx.fillRect(-w / 2, -h / 2, w, h);
   ctx.fillStyle = 'rgba(30,30,70,0.25)';
   for (const [bx, by, r] of [[-40, -20, 8], [30, 22, 6], [44, -26, 4]]) {
     dot(ctx, bx, by, r);
   }
-  ctx.fillStyle = '#1a1a4a';
+  ctx.fillStyle = '#121236';
   ctx.font = 'italic bold 34px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';

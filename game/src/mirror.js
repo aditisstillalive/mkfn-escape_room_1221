@@ -30,6 +30,12 @@ export function drawGlassHalf(ctx, game, t, drawRoom) {
   drawRoom(ctx, game, 'glass', t);
   ctx.restore();
   washGlass(ctx, t);
+  // what burns through the wash (rim-lit books, lit dial marks), flipped like the rest
+  ctx.save();
+  ctx.translate(2 * MIRROR_X, 0);
+  ctx.scale(-1, 1);
+  drawRoom(ctx, game, 'glow', t);
+  ctx.restore();
   drawCracks(ctx, game.state.cracks);
   ctx.restore();
 }

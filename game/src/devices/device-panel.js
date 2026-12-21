@@ -3,7 +3,7 @@
 
 import { LAYOUT, PALETTE } from '../config.js';
 import { KIND_DIAL, KIND_KEYPAD, KIND_LEVER, KIND_WHEELS } from '../locks.js';
-import { panel } from '../inventory-tray.js';
+import { panel } from '../ui-kit.js';
 import { drawKeypad } from './keypad.js';
 import { drawDial } from './dial.js';
 import { drawWheels } from './wheels.js';
@@ -39,12 +39,22 @@ export function drawDevicePanel(ctx, game, t) {
   DRAW[def.kind](ctx, game, def, state, { x, y: y + 28, w, h: h - 28 }, t);
   ctx.restore();
   if (state.lockoutUntil > game.state.clock) {
-    ctx.fillStyle = 'rgba(60,0,0,0.55)';
+    // heavy enough to read in a thumbnail: a blood wash, a red rim, and the countdown in large type
+    ctx.fillStyle = 'rgba(70,0,0,0.72)';
     ctx.fillRect(x + 2, y + 28, w - 4, h - 30);
-    ctx.font = 'bold 22px Georgia, serif';
+    ctx.strokeStyle = '#ff4a4a';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(x + 4, y + 30, w - 8, h - 34);
+    ctx.font = 'bold 40px Georgia, serif';
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#ff6060';
-    ctx.fillText(`SEIZED ${Math.ceil(state.lockoutUntil - game.state.clock)}s`, x + w / 2, y + h / 2 + 10);
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#1a0000';
+    const label = `SEIZED ${Math.ceil(state.lockoutUntil - game.state.clock)}s`;
+    ctx.strokeText(label, x + w / 2, y + h / 2 + 12);
+    ctx.fillStyle = '#ff5a5a';
+    ctx.fillText(label, x + w / 2, y + h / 2 + 12);
+    ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left';
   }
 }

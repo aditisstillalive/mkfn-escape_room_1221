@@ -3,7 +3,7 @@
 
 import { LAYOUT, PALETTE } from './config.js';
 import { badgeColor } from './clue-links.js';
-import { panel } from './inventory-tray.js';
+import { panel } from './ui-kit.js';
 import { dot, roundRect, wrapLines } from './art/paint.js';
 import { addHit } from './ui-hits.js';
 import { secondsUntilHint } from './hints.js';
@@ -66,27 +66,31 @@ export function drawJournal(ctx, game, t) {
 }
 
 function drawHintLamp(ctx, game, x, y, t) {
+  // lit while a hint is showing as well as when one is ready: a whisper never sits beside a dark lamp
+  const active = Boolean(game.state.hint);
   const ready = game.hintReady();
+  const lit = active || ready;
   const w = 104;
   const h = 22;
   ctx.save();
-  if (ready) {
+  if (lit) {
     ctx.shadowColor = PALETTE.hint;
-    ctx.shadowBlur = 10 + 6 * Math.sin(t * 4);
+    ctx.shadowBlur = active ? 14 : 10 + 6 * Math.sin(t * 4);
   }
-  ctx.fillStyle = ready ? 'rgba(127,224,200,0.22)' : 'rgba(255,255,255,0.04)';
+  ctx.fillStyle = lit ? 'rgba(127,224,200,0.22)' : 'rgba(255,255,255,0.04)';
   roundRect(ctx, x, y, w, h, 11);
   ctx.fill();
   ctx.restore();
-  ctx.strokeStyle = ready ? PALETTE.hint : PALETTE.trayLine;
+  ctx.strokeStyle = lit ? PALETTE.hint : PALETTE.trayLine;
   ctx.lineWidth = 1.2;
   roundRect(ctx, x, y, w, h, 11);
   ctx.stroke();
   ctx.font = 'bold 11px Georgia, serif';
   ctx.textAlign = 'center';
-  ctx.fillStyle = ready ? PALETTE.hint : PALETTE.dim;
+  ctx.fillStyle = lit ? PALETTE.hint : PALETTE.dim;
   const wait = Math.ceil(secondsUntilHint(game));
-  ctx.fillText(ready ? 'HINT READY (H)' : `hint lamp: ${wait}s`, x + w / 2, y + h / 2 + 1);
+  const label = ready ? 'HINT READY (H)' : active ? 'HINT ACTIVE' : `hint lamp: ${wait}s`;
+  ctx.fillText(label, x + w / 2, y + h / 2 + 1);
   ctx.textAlign = 'left';
   addHit(x, y, w, h, () => game.requestHint());
 }

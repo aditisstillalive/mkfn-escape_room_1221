@@ -7,11 +7,16 @@ import { PALETTE } from '../config.js';
 import { NURSERY_COUNTS, NURSERY_MOON_MARKS } from '../rooms/nursery.js';
 import { dot, fillPoly, brassDisc, keyhole, lightMap, roundRect, seeded, vgrad, woodBox, writeBackwards } from './paint.js';
 import { THEMES, drawRoomShell } from './room-shell.js';
-import { drawDialFace, drawGlint } from './fixtures.js';
+import { drawDialFace, drawDialMarks, drawGlint } from './fixtures.js';
 
 const count = (key, glass) => NURSERY_COUNTS.find((c) => c.key === key)[glass ? 'glass' : 'real'];
 
 export function drawNursery(ctx, game, view, t) {
+  if (view === 'glow') {
+    // over the glass after its wash: once the music has played, the moon dial's marks burn through
+    if (game.flag('tunePlayed')) drawDialMarks(ctx, MOON_X, MOON_Y, 38, NURSERY_MOON_MARKS, moonGlow(t));
+    return;
+  }
   const glass = view === 'glass';
   drawRoomShell(ctx, THEMES.nursery, 37);
   drawWindow(ctx, count('moon', glass));
@@ -145,9 +150,17 @@ function drawDollShelf(ctx, dolls) {
   for (let i = 0; i < dolls; i += 1) drawDoll(ctx, 370 + i * 40, 184, i === 3);
 }
 
+const MOON_X = 400;
+const MOON_Y = 262;
+
+/** All three marks stay lit; a flare walks across them in turn, first, second, third, then a rest. */
+function moonGlow(t) {
+  return { glow: 0.75 + 0.25 * Math.sin(t * 6), pulse: Math.floor(t / 0.8) % (NURSERY_MOON_MARKS.length + 1) };
+}
+
 function drawMoonDial(ctx, game, glass, t) {
-  const cx = 400;
-  const cy = 262;
+  const cx = MOON_X;
+  const cy = MOON_Y;
   dot(ctx, cx, cy, 50, '#2a1a24');
   // crescent crown
   dot(ctx, cx, cy - 52, 10, PALETTE.gilt);
@@ -157,7 +170,7 @@ function drawMoonDial(ctx, game, glass, t) {
   drawDialFace(ctx, cx, cy, 38, {
     position: glass ? 12 : st?.position ?? 12,
     marks: lit ? NURSERY_MOON_MARKS : [],
-    glow: lit ? 0.5 + 0.5 * Math.sin(t * 3) : 0,
+    ...(lit ? moonGlow(t) : {}),
   });
   if (game.flag('crankFitted') && !glass) {
     ctx.strokeStyle = '#b0b0b8';

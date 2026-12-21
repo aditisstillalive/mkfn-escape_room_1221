@@ -5,7 +5,7 @@ export const ITEMS = {
   'brass-key': { name: 'Brass key', icon: 'key', text: 'A small brass key. It was under the rug only where the glass said it was.' },
   'note-left': { name: 'Torn note (left)', icon: 'note', text: '"Its time, not yours. / Its marks, not y—" The rest is torn away.' },
   'note-right': { name: 'Torn note (right)', icon: 'note', text: '"—ours, but turned. / Set left, right, left." Half of something.' },
-  'whole-note': { name: 'Mended note', icon: 'note-whole', keep: true, text: '"Its time, not yours. Its marks, not yours, but turned. Set left, right, left."' },
+  'whole-note': { name: 'Mended note', icon: 'note-whole', text: '"Its time, not yours. Its marks, not yours, but turned. Set left, right, left."' },
   'dial-knob': { name: 'Dial knob', icon: 'knob', text: 'A knurled brass knob, numbered 1 to 12. It would fit a bare spindle.' },
   'match': { name: 'Match', icon: 'match', text: 'One match, red-headed. Nothing to strike it on.' },
   'matchbox': { name: 'Matchbox', icon: 'matchbox', text: 'An empty matchbox with a good striker strip.' },

@@ -1,9 +1,11 @@
 // The rules, with no drawing: room, inventory, glass clues, locks, clock, cracks, hints. Input, shots
 // and tests all drive these methods; outcomes are emitted as events for sound and effects.
+// Device input (keypad, dial, wheels, lever, wrong answers) lives in lock-input.js and is mixed in.
 
 import { FRAME_HALF, LAYOUT, MIRROR_X, RULES } from './config.js';
 import { ITEMS, findRecipe } from './items.js';
-import { KIND_DIAL, KIND_KEY, KIND_KEYPAD, KIND_LEVER, KIND_WHEELS, answerIsRight, createLockState, dialStep } from './locks.js';
+import { KIND_KEY, createLockState } from './locks.js';
+import { lockInput } from './lock-input.js';
 import { ROOMS } from './rooms/index.js';
 import { hintFor, isStalled } from './hints.js';
 
@@ -23,6 +25,7 @@ export class EscapeGame {
       lastProgress: 0,
       flags: {},
       inventory: [],
+      waiting: [],
       selected: null,
       locks: {},
       noted: [],
@@ -34,7 +37,6 @@ export class EscapeGame {
       escapeAt: 0,
       roomTimes: [],
       roomStartedAt: 0,
-      cracksByRoom: [],
     };
     this.enterRoom(0);
   }
@@ -56,7 +58,8 @@ export class EscapeGame {
     s.locks = {};
     for (const def of this.room.locks) s.locks[def.id] = createLockState(def);
     s.noted = [];
-    s.inventory = s.inventory.filter((id) => ITEMS[id]?.keep);
+    s.inventory = [];
+    s.waiting = [];
     s.selected = null;
     s.focus = this.room.locks.find((d) => d.kind !== KIND_KEY)?.id ?? null;
     s.phase = 'play';
@@ -120,7 +123,14 @@ export class EscapeGame {
 
   give(item, fromObject = null) {
     const s = this.state;
-    if (s.inventory.includes(item) || s.inventory.length >= RULES.inventorySlots) return;
+    if (s.inventory.includes(item)) return;
+    if (s.inventory.length >= RULES.inventorySlots) {
+      // never lose an item: it waits on the floor and comes to hand when a slot is free
+      if (!s.waiting.includes(item)) s.waiting.push(item);
+      this.emit('deny');
+      this.say(`Your hands are full (${RULES.inventorySlots} things). You set the ${ITEMS[item].name.toLowerCase()} down until a slot is free.`, 'bad');
+      return;
+    }
     s.inventory.push(item);
     const center = fromObject ? this.objectCenter(fromObject, SIDE_REAL) : null;
     this.emit('pickup', { item, x: center?.x, y: center?.y, slot: s.inventory.length - 1 });
@@ -133,6 +143,7 @@ export class EscapeGame {
     if (index === -1) return;
     s.inventory.splice(index, 1);
     if (s.selected !== null && s.selected >= s.inventory.length) s.selected = null;
+    if (s.waiting.length) this.give(s.waiting.shift());
   }
 
   objectCenter(objOrId, side) {
@@ -297,113 +308,6 @@ export class EscapeGame {
     return { def: this.lockDef(id), state: this.state.locks[id] };
   }
 
-  /** Whether the focused device is ready for input; says why not when it is not. */
-  deviceReady() {
-    const f = this.focusedLock();
-    if (!f || this.state.phase !== 'play') return null;
-    if (f.state.open) return null;
-    if (f.state.lockoutUntil > this.state.clock) {
-      this.emit('deny');
-      this.say(`The mechanism is seized. ${Math.ceil(f.state.lockoutUntil - this.state.clock)} s.`, 'bad');
-      return null;
-    }
-    if (f.def.requires && !f.def.requires(this)) {
-      this.emit('deny');
-      this.say(f.def.notReadyText, 'bad');
-      return null;
-    }
-    return f;
-  }
-
-  keypadPress(digit) {
-    const f = this.deviceReady();
-    if (!f || f.def.kind !== KIND_KEYPAD) return;
-    if (f.state.entry.length >= f.def.code.length) return;
-    f.state.entry += String(digit);
-    this.emit('key', { digit });
-  }
-
-  keypadClear() {
-    const f = this.deviceReady();
-    if (!f || f.def.kind !== KIND_KEYPAD) return;
-    f.state.entry = '';
-    this.emit('clear');
-  }
-
-  keypadEnter() {
-    const f = this.deviceReady();
-    if (!f || f.def.kind !== KIND_KEYPAD) return;
-    if (f.state.entry.length < f.def.code.length) {
-      this.emit('deny');
-      this.say(`It wants ${f.def.code.length} digits.`);
-      return;
-    }
-    this.submit(f);
-  }
-
-  dialTurn(dir) {
-    const f = this.deviceReady();
-    if (!f || f.def.kind !== KIND_DIAL) return;
-    f.state.position = dialStep(f.state.position, dir, f.def.size);
-    f.state.angle += dir;
-    this.emit('tick', { dir });
-  }
-
-  dialSet() {
-    const f = this.deviceReady();
-    if (!f || f.def.kind !== KIND_DIAL) return;
-    f.state.picks.push(f.state.position);
-    this.emit('set', { value: f.state.position });
-    if (f.state.picks.length === f.def.code.length) this.submit(f);
-  }
-
-  wheelSpin(index, dir) {
-    const f = this.deviceReady();
-    if (!f || f.def.kind !== KIND_WHEELS) return;
-    const n = f.def.alphabet.length;
-    f.state.wheels[index] = (f.state.wheels[index] + dir + n) % n;
-    this.emit('tick', { dir });
-  }
-
-  wheelTry() {
-    const f = this.deviceReady();
-    if (!f || f.def.kind !== KIND_WHEELS) return;
-    this.submit(f);
-  }
-
-  leverPull() {
-    const f = this.deviceReady();
-    if (!f || f.def.kind !== KIND_LEVER) return;
-    f.state.pull = this.state.clock;
-    const agree = f.def.agreement(this);
-    if (agree.matched === agree.total) this.openLock(f.def.id);
-    else this.wrong(f, `The lever jams. ${agree.matched} of ${agree.total} agree with the glass.`);
-  }
-
-  submit(f) {
-    if (answerIsRight(f.def, f.state)) this.openLock(f.def.id);
-    else this.wrong(f, f.def.wrongText ?? 'Wrong.');
-  }
-
-  wrong(f, text) {
-    const s = this.state;
-    f.state.streak += 1;
-    f.state.wrong += 1;
-    f.state.flash = s.clock;
-    s.cracks += 1;
-    s.penalty += RULES.wrongPenaltySeconds;
-    if (f.def.kind === KIND_KEYPAD) f.state.entry = '';
-    if (f.def.kind === KIND_DIAL) f.state.picks = [];
-    let line = `${text} The glass cracks: +${RULES.wrongPenaltySeconds} s.`;
-    if (f.state.streak >= RULES.lockoutAfter) {
-      f.state.lockoutUntil = s.clock + RULES.lockoutSeconds;
-      f.state.streak = 0;
-      line += ` It seizes for ${RULES.lockoutSeconds} s.`;
-    }
-    this.emit('crack', { lock: f.def.id });
-    this.say(line, 'bad');
-  }
-
   openLock(lockId) {
     const s = this.state;
     const def = this.lockDef(lockId);
@@ -468,4 +372,5 @@ export class EscapeGame {
   }
 }
 
-export { KIND_DIAL, KIND_KEY, KIND_KEYPAD, KIND_LEVER, KIND_WHEELS };
+
+Object.assign(EscapeGame.prototype, lockInput);

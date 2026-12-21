@@ -79,13 +79,15 @@ function setWheels(game, code) {
   game.wheelTry();
 }
 
-/** Turn the focused dial to each number and set it. */
+/** Turn the focused dial to each number, left, right, left, and set it. A number the dial already
+ *  points at still gets its turn: a full revolution, so the dial knows which way it went. */
 function setDial(game, numbers) {
   const f = game.focusedLock();
   if (!f || f.def.kind !== KIND_DIAL) throw new Error('walkthrough: no dial focused');
   numbers.forEach((n, i) => {
     const dir = i % 2 === 0 ? -1 : 1;
-    while (f.state.position !== n) game.dialTurn(dir);
+    do game.dialTurn(dir);
+    while (f.state.position !== n);
     game.dialSet();
   });
 }

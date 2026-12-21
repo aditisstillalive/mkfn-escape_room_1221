@@ -3,7 +3,7 @@
 // the room and flashes the glass. Fed by the game's events, drawn over everything each frame.
 
 import { dot } from './art/paint.js';
-import { MIRROR_X, PALETTE } from './config.js';
+import { FRAME_HALF, MIRROR_X, PALETTE } from './config.js';
 import { ITEMS } from './items.js';
 import { SIDE_GLASS } from './game.js';
 import { slotRect } from './inventory-tray.js';
@@ -107,7 +107,8 @@ export function drawEffects(ctx, now) {
     } else if (fx.kind === 'flash') {
       ctx.save();
       ctx.fillStyle = `rgba(255,240,240,${0.35 * (1 - p)})`;
-      ctx.fillRect(MIRROR_X, 40, 640, 560);
+      // the glass half only: the gilt frame stays solid
+      ctx.fillRect(MIRROR_X + FRAME_HALF, 40, MIRROR_X - FRAME_HALF, 560);
       ctx.restore();
     }
   }

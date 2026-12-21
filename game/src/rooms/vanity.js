@@ -150,7 +150,7 @@ export const vanity = {
       final: true,
       requires: (game) => game.flag('knobFitted'),
       notReadyText: 'There is no dial to turn, only a bare spindle.',
-      prompt: 'The door dial: turn to a number and set it, three times.',
+      prompt: 'The door dial: turn to a number and set it, three times. Which way you turn matters.',
       wrongText: 'The bolt does not move.',
       openText: 'The bolt draws back. Beyond the door, the glass goes on.',
     },

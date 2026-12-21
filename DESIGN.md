@@ -24,17 +24,21 @@ and the file/function names carry criterion 5.
 Room II (The Study) mid-solve: candle lit, painting swung, safe keypad half-entered, four discrepancies
 noted with numbered badges on both halves, the newest link (books: real vs glass) drawn across the mirror,
 inventory holding 3 items, journal listing the glass clues, HUD with locks 1/3, clues 4/6, time, cracks.
-Shots 2-4: Room I keypad after a wrong code (crack + lockout), Room III combine + hint lamp,
+Shots 2-4: Room I keypad after three wrong codes (cracks + SEIZED countdown), Room III after a real stall
+(lamp lit, hint showing, key bow held to combine with the stem),
 Room III final moon dial with the glass lighting the positions.
 
 ## Rooms and chains
 I The Vanity: lipstick writing (reads only in the glass) -> glass rug lifted -> brass key -> drawer (key lock)
   -> half note; glass clock (face turned: 10:20) -> wardrobe keypad 1020 -> half note + dial knob;
-  combine notes; fit knob; glass door dial marks (1,2,3 dots at 10,5,1) -> door dial 10-5-1.
+  combine notes (the note: "set left, right, left"); fit knob; glass door dial marks (1,2,3 dots at
+  10,5,1) -> door dial 10-5-1 turned left, right, left (directions judged on the third set).
 II The Study: ashtray match; blotter reads MOTH in the glass -> desk letter wheels -> matchbox + letter;
   combine match + matchbox -> lit match -> candle; light shows the painting's hinge -> safe;
   books pulled out in the glass, read as you stand -> safe keypad 8647 -> globe key + card;
-  make the room agree with the glass (candle, hourglass, globe turned the true way) -> lever.
+  make the room agree with the glass (candle, hourglass, globe turned the true way) -> lever (a jam never
+  says how many parts agree, so the globe cannot be brute-forced against the count).
 III The Nursery: tally board (reads in the glass) "what it has that you lack": birds, dolls, moons, stars
   -> chest wheels 3124 -> key stem; glass rocking horse tipped -> key bow; combine -> winding key
-  -> music box plays, the glass moon dial lights 3 positions in order -> crank -> moon dial 4-11-7.
+  -> music box plays, the glass moon dial lights 3 marks, a flare walking across them in turn -> crank
+  -> moon dial 4-11-7, left, right, left.

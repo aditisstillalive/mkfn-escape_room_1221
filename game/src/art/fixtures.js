@@ -45,9 +45,10 @@ function hand(ctx, cx, cy, a, len, width, color) {
 
 /**
  * A brass combination dial numbered 1..12 with a pointer at `position`. `marks` lists positions
- * painted with red wedges and one, two, three dots for their order.
+ * painted with red wedges and one, two, three dots for their order. With `glow` the marked numerals
+ * burn; `pulse` is the index of the mark whose turn it is, which flares brighter than the rest.
  */
-export function drawDialFace(ctx, cx, cy, r, { position = 12, marks = [], glow = 0, numerals = true }) {
+export function drawDialFace(ctx, cx, cy, r, { position = 12, marks = [], glow = 0, pulse = -1, numerals = true }) {
   brassDisc(ctx, cx, cy, r + 4, '#d8b660', '#4a3210');
   dot(ctx, cx, cy, r, '#1e1a14');
   ctx.strokeStyle = PALETTE.brass;
@@ -69,29 +70,7 @@ export function drawDialFace(ctx, cx, cy, r, { position = 12, marks = [], glow =
       ctx.fillText(String(n), cx + Math.cos(a) * r * 0.62, cy + Math.sin(a) * r * 0.62);
     }
   }
-  marks.forEach((p, i) => {
-    const a = clockAngle(p);
-    const ox = cx + Math.cos(a) * (r + 6);
-    const oy = cy + Math.sin(a) * (r + 6);
-    if (glow) {
-      // the lit numeral burns: a red halo over it
-      const nx = cx + Math.cos(a) * r * 0.62;
-      const ny = cy + Math.sin(a) * r * 0.62;
-      const halo = ctx.createRadialGradient(nx, ny, 0, nx, ny, r * 0.34);
-      halo.addColorStop(0, `rgba(255,90,70,${0.55 + 0.35 * glow})`);
-      halo.addColorStop(1, 'rgba(255,90,70,0)');
-      ctx.fillStyle = halo;
-      ctx.fillRect(nx - r, ny - r, r * 2, r * 2);
-    }
-    ctx.save();
-    ctx.translate(ox, oy);
-    ctx.rotate(a + Math.PI / 2);
-    fillPoly(ctx, [[0, 4], [-5, -6], [5, -6]], glow ? `rgba(255,75,75,${0.6 + 0.4 * glow})` : PALETTE.clue);
-    for (let d = 0; d <= i; d += 1) {
-      dot(ctx, (d - i / 2) * 5, -11, 1.8);
-    }
-    ctx.restore();
-  });
+  drawDialMarks(ctx, cx, cy, r, marks, { glow, pulse });
   // pointer
   const a = clockAngle(position);
   ctx.strokeStyle = '#f2e2b0';
@@ -102,6 +81,38 @@ export function drawDialFace(ctx, cx, cy, r, { position = 12, marks = [], glow =
   ctx.lineTo(cx + Math.cos(a) * r * 0.85, cy + Math.sin(a) * r * 0.85);
   ctx.stroke();
   brassDisc(ctx, cx, cy, Math.max(3, r * 0.2));
+}
+
+/**
+ * The marks of a dial: a red wedge outside each marked numeral with one, two, three dots for its order.
+ * With `glow` every marked numeral burns under a red halo and is written again bright over it; the
+ * mark at index `pulse` (its turn) flares larger. Also drawn alone, over the glass after its wash.
+ */
+export function drawDialMarks(ctx, cx, cy, r, marks, { glow = 0, pulse = -1 } = {}) {
+  marks.forEach((p, i) => {
+    const a = clockAngle(p);
+    if (glow) {
+      const nx = cx + Math.cos(a) * r * 0.62;
+      const ny = cy + Math.sin(a) * r * 0.62;
+      const turn = i === pulse ? glow : 0;
+      const halo = ctx.createRadialGradient(nx, ny, 0, nx, ny, r * (0.36 + 0.24 * turn));
+      halo.addColorStop(0, `rgba(255,96,72,${0.75 + 0.25 * turn})`);
+      halo.addColorStop(1, 'rgba(255,90,70,0)');
+      ctx.fillStyle = halo;
+      ctx.fillRect(nx - r, ny - r, r * 2, r * 2);
+      ctx.font = `bold ${Math.max(8, Math.round(r * (0.3 + 0.08 * turn)))}px Georgia, serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#fff2e8';
+      ctx.fillText(String(p), nx, ny);
+    }
+    ctx.save();
+    ctx.translate(cx + Math.cos(a) * (r + 6), cy + Math.sin(a) * (r + 6));
+    ctx.rotate(a + Math.PI / 2);
+    fillPoly(ctx, [[0, 4], [-6, -7], [6, -7]], glow ? `rgba(255,80,72,${i === pulse ? 1 : 0.85})` : PALETTE.clue);
+    for (let d = 0; d <= i; d += 1) dot(ctx, (d - i / 2) * 5, -12, 1.9, glow ? '#ffd8d0' : undefined);
+    ctx.restore();
+  });
 }
 
 export function drawFlame(ctx, x, y, scale, t) {

@@ -5,7 +5,7 @@ import { PALETTE } from '../config.js';
 import { wheelSymbol } from '../locks.js';
 import { roundRect } from '../art/paint.js';
 import { addHit } from '../ui-hits.js';
-import { deviceButton } from './dial.js';
+import { deviceButton } from '../ui-kit.js';
 
 export function drawWheels(ctx, game, def, state, box) {
   const n = def.code.length;

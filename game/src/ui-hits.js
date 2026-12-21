@@ -7,8 +7,8 @@ export function clearHits() {
   regions = [];
 }
 
-export function addHit(x, y, w, h, action, cursor = 'pointer') {
-  regions.push({ x, y, w, h, action, cursor });
+export function addHit(x, y, w, h, action) {
+  regions.push({ x, y, w, h, action });
 }
 
 /** The topmost region under a point, or null. */

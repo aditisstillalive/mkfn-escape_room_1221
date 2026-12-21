@@ -6,6 +6,7 @@ import { ITEMS } from './items.js';
 import { drawItemIcon } from './art/item-icons.js';
 import { roundRect } from './art/paint.js';
 import { addHit } from './ui-hits.js';
+import { panel } from './ui-kit.js';
 
 const COLS = 4;
 const SLOT_W = 92;
@@ -61,13 +62,4 @@ export function drawInventory(ctx, game, t) {
 
 function shortName(name) {
   return name.length > 15 ? `${name.slice(0, 14)}…` : name;
-}
-
-export function panel(ctx, x, y, w, h) {
-  ctx.fillStyle = 'rgba(18,16,15,0.96)';
-  roundRect(ctx, x, y, w, h, 8);
-  ctx.fill();
-  ctx.strokeStyle = '#3a2e22';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
 }

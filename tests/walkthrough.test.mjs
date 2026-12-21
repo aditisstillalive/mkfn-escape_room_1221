@@ -91,3 +91,86 @@ test('hints are refused until the room stalls, then come nudge first', () => {
   game.requestHint();
   assert.equal(game.state.hint.tier, 1);
 });
+
+/** Room I played up to its door dial, knob fitted and focused, nothing set yet. */
+function atDoorDial() {
+  const game = new EscapeGame();
+  playRoom(game, SOLUTION.vanity.length - 1);
+  assert.equal(game.focusedLock().def.id, 'door');
+  return game;
+}
+
+/** Turn the focused dial `dir` until it reads `n` (at least one click), then set it. */
+function turnAndSet(game, n, dir) {
+  do game.dialTurn(dir);
+  while (game.focusedLock().state.position !== n);
+  game.dialSet();
+}
+
+test('the dial wants left, right, left: the right numbers turned the wrong way crack the glass', () => {
+  const game = atDoorDial();
+  turnAndSet(game, 10, 1); // right, where the note says left
+  turnAndSet(game, 5, 1);
+  turnAndSet(game, 1, -1);
+  assert.equal(game.isOpen('door'), false);
+  assert.equal(game.state.cracks, 1);
+  const st = game.state.locks.door;
+  assert.deepEqual([st.picks, st.dirs, st.lastDir], [[], [], 0], 'a wrong try forgets picks and turns');
+  turnAndSet(game, 10, -1);
+  turnAndSet(game, 5, 1);
+  turnAndSet(game, 1, -1);
+  assert.equal(game.isOpen('door'), true);
+});
+
+test('the dial judges directions only when the third number is set, and CLEAR starts over', () => {
+  const game = atDoorDial();
+  turnAndSet(game, 10, 1); // wrong way, but nothing is said yet
+  assert.equal(game.state.cracks, 0);
+  assert.equal(game.state.locks.door.picks.length, 1);
+  game.dialClear();
+  const st = game.state.locks.door;
+  assert.deepEqual([st.picks, st.dirs, st.lastDir], [[], [], 0]);
+  game.dialSet(); // set with no turn since the clear: no direction recorded
+  turnAndSet(game, 5, 1);
+  turnAndSet(game, 1, -1);
+  assert.equal(game.isOpen('door'), false, 'a pick set without turning has no direction');
+  assert.equal(game.state.cracks, 1);
+});
+
+test('a jammed lever never says how many parts agree', () => {
+  const game = new EscapeGame();
+  playToRoom(game, 1);
+  SOLUTION.study.slice(0, 16).forEach((s) => playStep(game, s)); // globe at stop 1, hourglass not flipped
+  playStep(game, ['click', 'lever']);
+  game.leverPull();
+  assert.equal(game.isOpen('lever'), false);
+  const said = game.state.message.text;
+  assert.match(said, /jams/);
+  assert.doesNotMatch(said, /\d+ of \d+|agree/, `the jam leaks a count: "${said}"`);
+});
+
+test('a full tray sets an item down with a warning and hands it over once a slot is free', () => {
+  const game = new EscapeGame();
+  game.state.inventory = ['match', 'matchbox', 'study-letter', 'globe-key', 'agree-card', 'key-bow', 'key-stem', 'moon-crank'];
+  game.give('brass-key');
+  assert.ok(!game.has('brass-key'));
+  assert.equal(game.state.message.tone, 'bad');
+  assert.match(game.state.message.text, /hands are full/);
+  game.take('match');
+  assert.ok(game.has('brass-key'), 'the waiting item comes to hand');
+});
+
+test('Room I items stay in Room I: the mended note does not follow into the Study', () => {
+  const game = new EscapeGame();
+  playToRoom(game, 1);
+  assert.deepEqual(game.state.inventory, []);
+});
+
+test('a hint keeps the lamp lit while it shows, and new progress puts it out', () => {
+  const game = new EscapeGame();
+  game.update(RULES.stallSeconds + 1);
+  game.requestHint();
+  assert.ok(game.state.hint, 'the hint is showing');
+  playStep(game, ['glass', 'writing']);
+  assert.equal(game.state.hint, null);
+});
