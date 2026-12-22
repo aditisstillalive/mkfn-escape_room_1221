@@ -8,6 +8,7 @@ import { attachInput } from './input.js';
 import { playEvents } from './audio.js';
 import { drawFrame } from './renderer.js';
 import { absorbEvents, resetEffects } from './effects.js';
+import { resetStamps } from './stamps.js';
 import { buildShot } from './shots.js';
 
 const canvas = document.getElementById('game');
@@ -24,6 +25,7 @@ if (shotName) {
   game = shot.game;
   frozenAt = shot.t;
   absorbEvents(game, game.drainEvents());
+  resetStamps(); // a screenshot shows the whole room: no stamp over it
 } else game = new EscapeGame();
 
 function restart() {

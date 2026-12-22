@@ -150,6 +150,7 @@ export const vanity = {
       final: true,
       // the knob makes it turn; the mended note says how ("set left, right, left"), so it is not optional
       requires: (game) => game.flag('knobFitted') && game.has('whole-note'),
+      fitted: (game) => game.flag('knobFitted'),
       notReadyText: (game) => (game.flag('knobFitted')
         ? 'The dial turns, but which way to set it? Something torn in two must say.'
         : 'There is no dial to turn, only a bare spindle.'),
