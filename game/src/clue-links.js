@@ -59,11 +59,28 @@ function badge(ctx, x, y, number, color) {
   ctx.restore();
 }
 
+/** How high a link arcs: lifted above both ends by a share of its span. */
+function linkMidY(a, b) {
+  const lift = Math.max(40, Math.min(110, (b.x - a.x) * 0.18));
+  return Math.max(70, Math.min(a.y, b.y) - lift);
+}
+
+function pillY(midY) {
+  return Math.max(64, midY - 18);
+}
+
+/** Where the HERE / GLASS pill for `obj` sits on the frame (its centre), or null if it has none. */
+export function tagPillCenter(game, obj) {
+  if (!obj?.glass?.tag) return null;
+  const a = game.objectCenter(obj, SIDE_REAL);
+  const b = game.objectCenter(obj, SIDE_GLASS);
+  return a && b ? { x: MIRROR_X, y: pillY(linkMidY(a, b)) } : null;
+}
+
 function link(ctx, game, obj, color, t) {
   const a = game.objectCenter(obj, SIDE_REAL);
   const b = game.objectCenter(obj, SIDE_GLASS);
-  const lift = Math.max(40, Math.min(110, (b.x - a.x) * 0.18));
-  const midY = Math.max(70, Math.min(a.y, b.y) - lift);
+  const midY = linkMidY(a, b);
   ctx.save();
   ctx.strokeStyle = color;
   ctx.lineWidth = 2;
@@ -78,7 +95,7 @@ function link(ctx, game, obj, color, t) {
     dot(ctx, p.x, p.y, 3.5, color);
   }
   const tag = obj.glass.tag;
-  if (tag) tagPill(ctx, MIRROR_X, Math.max(64, midY - 18), tag, color);
+  if (tag) tagPill(ctx, MIRROR_X, pillY(midY), tag, color);
   ctx.restore();
 }
 

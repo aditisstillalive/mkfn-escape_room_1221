@@ -64,6 +64,7 @@ export class EscapeGame {
     s.focus = this.room.locks.find((d) => d.kind !== KIND_KEY)?.id ?? null;
     s.phase = 'play';
     s.hint = null;
+    this.alsoSay = null;
     s.roomStartedAt = s.clock;
     s.lastProgress = s.clock;
     this.room.init?.(this);
@@ -108,7 +109,11 @@ export class EscapeGame {
 
   say(text, tone = 'info') {
     if (!text) return;
-    this.state.message = { text, tone, at: this.state.clock };
+    // a pickup line from a freed slot rides along with what this same action says next
+    const also = this.alsoSay;
+    this.alsoSay = null;
+    const line = also && also.at === this.state.clock ? `${text} ${also.text}` : text;
+    this.state.message = { text: line, tone, at: this.state.clock };
   }
 
   emit(type, data = {}) {
@@ -153,7 +158,10 @@ export class EscapeGame {
     if (!s.waiting.length || s.inventory.length >= RULES.inventorySlots) return;
     const { item, from } = s.waiting.shift();
     this.give(item, from);
-    this.say(`With a hand free, you pick up the ${ITEMS[item].name.toLowerCase()}.`, 'good');
+    const text = `With a hand free, you pick up the ${ITEMS[item].name.toLowerCase()}.`;
+    this.say(text, 'good');
+    // the action that freed the slot usually speaks right after: keep this line on the end of it
+    this.alsoSay = { text, at: s.clock };
   }
 
   objectCenter(objOrId, side) {
@@ -303,8 +311,8 @@ export class EscapeGame {
     for (const id of [first, second]) if (id !== recipe.keep) this.take(id, false);
     this.give(recipe.makes);
     this.emit('combine', { item: recipe.makes, slot: s.inventory.indexOf(recipe.makes) });
-    this.say(recipe.text, 'good');
     this.refill();
+    this.say(recipe.text, 'good');
   }
 
   // ---- code locks ----

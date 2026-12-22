@@ -4,6 +4,7 @@
 
 import { FRAME_HALF, LAYOUT, MIRROR_X, PALETTE, RULES } from './config.js';
 import { roundRect, wrapLines } from './art/paint.js';
+import { tagPillCenter } from './clue-links.js';
 
 const SCENE = LAYOUT.scene;
 const WORD_FONT = 'bold 60px Georgia, serif';
@@ -16,8 +17,18 @@ export function resetStamps() {
   stamps = [];
 }
 
+/** The stamp on show, if any (for tests and the shot scenes). */
+export function currentStamp() {
+  return stamps[0] ?? null;
+}
+
 /** Turn a game event (already timed at `now`) into a stamp, if it deserves one. */
 export function stampFor(game, e, now) {
+  if (e.type === 'room') {
+    // a new room starts clean: last room's stamp would point at things no longer there
+    stamps = [];
+    return;
+  }
   let s = null;
   if (e.type === 'crack') {
     s = e.seized
@@ -50,9 +61,10 @@ function busyRects(game) {
     if (o.glass) both({ x: x + w - 22, y: y - 14, w: 36, h: 36, weight: 40 });
     if (o.lock) both({ x: x + w / 2 - 50, y: y - 16, w: 100, h: 28, weight: 40 });
   }
+  // the pill is placed exactly as clue-links.js draws it: on the frame, above the link's arc
   const last = game.state.noted[game.state.noted.length - 1];
-  const c = last ? game.objectCenter(last, 'real') : null;
-  if (c) rects.push({ x: MIRROR_X - 180, y: Math.max(64, c.y - 18) - 16, w: 360, h: 32, weight: 40 });
+  const c = last ? tagPillCenter(game, game.object(last)) : null;
+  if (c) rects.push({ x: c.x - 180, y: c.y - 16, w: 360, h: 32, weight: 40 });
   return rects;
 }
 

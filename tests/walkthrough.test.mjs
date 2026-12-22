@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 import { EscapeGame } from '../game/src/game.js';
 import { SOLUTION, playRoom, playStep, playToRoom } from '../game/src/walkthrough.js';
 import { RULES } from '../game/src/config.js';
+import { findRecipe } from '../game/src/items.js';
+import { currentStamp, resetStamps, stampFor } from '../game/src/stamps.js';
 
 test('the full solution escapes all three rooms', () => {
   const game = new EscapeGame();
@@ -205,4 +207,28 @@ test('the door dial will not turn until the torn note is mended', () => {
   game.focusLock('door');
   game.dialTurn(-1);
   assert.equal(game.state.locks.door.position, 11);
+});
+
+test('the pickup line from a freed slot is added to the recipe text, not written over it', () => {
+  const game = new EscapeGame();
+  game.state.inventory = ['note-left', 'note-right', 'match', 'matchbox', 'study-letter', 'globe-key', 'agree-card', 'key-bow'];
+  game.give('brass-key', 'rug');
+  game.update(1);
+  game.selectItem(0);
+  game.selectItem(1);
+  const text = game.state.message.text;
+  assert.ok(text.startsWith(findRecipe('note-left', 'note-right').text), text);
+  assert.match(text, /With a hand free, you pick up the brass key\.$/);
+  game.update(1);
+  game.say('Something else.');
+  assert.equal(game.state.message.text, 'Something else.', 'the line does not ride along with a later action');
+});
+
+test('a new room clears the last room\'s stamp', () => {
+  const game = new EscapeGame();
+  resetStamps();
+  stampFor(game, { type: 'unlock', final: false }, 0);
+  assert.ok(currentStamp());
+  stampFor(game, { type: 'room', index: 1 }, 1);
+  assert.equal(currentStamp(), null);
 });
